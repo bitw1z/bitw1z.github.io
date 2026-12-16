@@ -488,6 +488,24 @@
         scroll-behavior: auto;
       }
     }
+    .research-entry {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 25px;
+      align-items: start;
+    }
+    .research-preview img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .research-entry .research-summary { margin: 12px 0; }
+    .research-entry .research-links { margin-bottom: 0; }
+    @media (max-width: 720px) {
+      .research-entry { grid-template-columns: 1fr; gap: 18px; }
+      .research-preview { max-width: 280px; }
+    }
   </style>
 </head>
 
@@ -552,83 +570,17 @@
         <h2 id="research-title">Research &amp; Publications</h2>
       </div>
 
-      <article class="publication" id="smooth-demonstrations">
-        <h3>Hierarchical Policy Learning from Smooth Demonstrations</h3>
-        <div class="research-summary">
-          <ul>
-            <li>Investigated limitations of keyframe-based motion planning by constructing a benchmark of demonstrations <strong>without artificial pauses</strong> across three RLBench tasks.</li>
-            <li>Trained and evaluated RVT-2 with motion planning on the smoothed RLBench benchmark, observing a <strong>53% drop in average success rate</strong> relative to the original benchmark.</li>
-            <li>Developed a <strong>hierarchical policy</strong> combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy, improving SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</li>
-          </ul>
-        </div>
-        <div class="research-links">
-          <a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">Project website</a>
-          <a href="https://github.com/bitw1z/subgoal_decomposition_smooth_trajectories">Code</a>
-        </div>
-        <div style="margin-top: 25px;">
-          <p class="label">
-            Original and smoothed demonstrations
-          </p>
-
-          <div class="demo-pair">
-            <figure>
-              <video
-                controls
-                playsinline
-                muted
-                preload="none"
-                poster="assets/original_demo.jpg"
-                aria-label="Original RLBench demonstration"
-              >
-                <source
-                  src="assets/original_demo.mp4"
-                  type="video/mp4"
-                >
-              </video>
-
-              <figcaption>
-                <strong>Original demonstration</strong><br>
-                RLBench demonstration before smoothing.
-              </figcaption>
-            </figure>
-
-            <figure>
-              <video
-                controls
-                playsinline
-                muted
-                preload="none"
-                poster="assets/smoothed_demo.jpg"
-                aria-label="Smoothed RLBench demonstration"
-              >
-                <source
-                  src="assets/smoothed_demo.mp4"
-                  type="video/mp4"
-                >
-              </video>
-
-              <figcaption>
-                <strong>Smoothed demonstration</strong><br>
-                The corresponding smoothed trajectory.
-              </figcaption>
-            </figure>
+      <article class="publication research-entry" id="smooth-demonstrations">
+        <a class="research-preview" href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/" aria-label="View No-STOP RLBench project">
+          <img src="assets/output.jpg" alt="Hierarchical manipulation experiments in RLBench" loading="lazy" width="200" height="113">
+        </a>
+        <div>
+          <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Hierarchical Policy Learning from Smooth Demonstrations</a></h3>
+          <p class="research-summary">A modified RLBench benchmark without artificial pauses, designed to study the limitations of keyframe-based manipulation. Combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy improved SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</p>
+          <div class="research-links">
+            <a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">Project website</a>
+            <a href="https://github.com/bitw1z/subgoal_decomposition_smooth_trajectories">Code</a>
           </div>
-
-          <video
-            class="execution-video"
-            controls
-            playsinline
-            preload="none"
-            poster="assets/output.jpg"
-            aria-label="Hierarchical policy execution in simulation"
-          >
-            <source src="assets/output.mp4" type="video/mp4">
-          </video>
-
-          <p class="video-caption">
-            Hierarchical policy execution on SweepToDustpan in
-            simulation. RVT-2 predicts subgoals and goal-conditioned 3D Diffusion Policy generates action chunks.
-          </p>
         </div>
       </article>
 
