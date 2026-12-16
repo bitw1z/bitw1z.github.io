@@ -122,7 +122,7 @@
 
     h1 {
       font-family: var(--font);
-      font-size: clamp(34px, 4.8vw, 48px);
+      font-size: clamp(32px, 4.4vw, 44px);
       font-weight: 600;
       line-height: 1.15;
       letter-spacing: -0.035em;
@@ -523,8 +523,8 @@
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 16 / 9;
-      object-fit: contain;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
       border-radius: 6px;
       background: #fff;
     }
@@ -558,7 +558,8 @@
       content: "";
       position: absolute;
       left: -32px;
-      top: 8px;
+      top: 50%;
+      transform: translateY(-50%);
       width: 12px;
       height: 12px;
       border: 2px solid var(--blue);
@@ -716,7 +717,7 @@
           <span class="preview-task-label" id="no-stop-task-label">SweepToDustpan</span>
         </a>
         <div>
-          <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Hierarchical Policy Learning from Smooth Demonstrations</a></h3>
+          <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Evaluating Manipulation Policies Without Artificial Pauses</a></h3>
           <p class="research-summary">A modified RLBench benchmark without artificial pauses, designed to study the limitations of keyframe-based manipulation. Combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy improved SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</p>
           <div class="research-links">
             <a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">Project website</a>
@@ -733,8 +734,8 @@
           </video>
         </a>
         <div>
-          <h3><a href="projects/uncertainty-aware-subgoal-conditioning.html">Uncertainty-Aware Subgoal Conditioning</a></h3>
-          <p class="research-summary">Explored weighted subgoal predictions to address errors that propagate from high-level planning to low-level execution. Conditioning the low-level policy on the highest-weight candidate rather than an averaged prediction achieved <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
+          <h3><a href="projects/uncertainty-aware-subgoal-conditioning.html">Uncertainty-Aware Reasoning for High-Level Subgoal Prediction</a></h3>
+          <p class="research-summary">Investigated limitations of high-level policies trained to predict a single subgoal, where prediction errors propagate to low-level execution and cause manipulation failures. Using ArticuBot's weighted displacement model to predict multiple subgoal candidates, I conditioned the low-level policy on the subgoal predicted by the highest-weight scene point rather than an averaged prediction, achieving <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
           <div class="research-links"><a href="projects/uncertainty-aware-subgoal-conditioning.html">Project details</a></div>
         </div>
       </article>

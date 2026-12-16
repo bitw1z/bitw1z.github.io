@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Jaehyuk Chang's research on weighted subgoal candidates for hierarchical manipulation, with rollout and prediction visualizations.">
-  <title>Uncertainty-Aware Subgoal Conditioning | Jaehyuk Chang</title>
+  <title>Uncertainty-Aware Reasoning for High-Level Subgoal Prediction | Jaehyuk Chang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700&amp;display=swap" rel="stylesheet">
@@ -77,14 +77,14 @@
   <main class="wrap" id="main">
     <div class="project-intro">
       <a class="back" href="../index.html#subgoal-conditioning">Research &amp; Publications</a>
-      <h1>Uncertainty-Aware Subgoal Conditioning</h1>
+      <h1>Uncertainty-Aware Reasoning for High-Level Subgoal Prediction</h1>
       <p class="lead">Representing multiple possible subgoals before selecting a target for low-level control.</p>
     </div>
 
     <section aria-labelledby="motivation-title">
       <h2 id="motivation-title">Why a single prediction can fail</h2>
       <div class="prose">
-        <p>In a hierarchical manipulation policy, a high-level model predicts an intermediate subgoal and a low-level policy generates actions to reach it. An incorrect high-level target can therefore propagate into low-level execution and cause a manipulation failure.</p>
+        <p>In a hierarchical manipulation policy, a high-level model predicts an intermediate subgoal and a low-level policy generates actions to reach it. Even a well-trained low-level policy can fail when conditioned on an incorrect subgoal, because accurately executing the wrong subgoal does not ensure task success. This makes high-level subgoal accuracy a critical bottleneck that improving the low-level policy alone may not resolve.</p>
         <p>This is particularly challenging when similar observations admit multiple valid next subgoals, such as near a transition between task stages. A single regressed prediction can fall between these alternatives rather than representing a valid target. The challenge is to retain the alternatives before deciding which subgoal should condition the low-level policy.</p>
       </div>
     </section>
@@ -93,17 +93,19 @@
       <h2 id="approach-title">Weighted subgoal candidates</h2>
       <div class="prose">
         <p>I implemented subgoal conditioning using <strong>ArticuBot's weighted displacement model</strong>, representing the prediction as a set of candidates and their weights rather than collapsing it into one averaged pose.</p>
+        <p>More details on the weighted displacement model can be found in the <a href="https://arxiv.org/abs/2503.03045">ArticuBot paper</a>.</p>
+        <p>Briefly, for each observed scene point, the model predicts displacement vectors to four gripper keypoints and a weight. Adding these displacements to the scene point produces a candidate subgoal gripper configuration. ArticuBot aggregates the candidates through weighted averaging. In this project, I retain the individual predictions and condition the low-level policy on the subgoal predicted by the highest-weight scene point, rather than a weighted average of all predictions.</p>
       </div>
       <ol class="approach">
         <li><strong>Predict multiple candidates.</strong> Generate 4,500 point-wise subgoal candidates and their associated weights.</li>
         <li><strong>Inspect the candidate distribution.</strong> Visualize the full candidate set and the top-64 candidates to examine the spatial structure of the predictions.</li>
-        <li><strong>Condition on a selected target.</strong> Pass the highest-weight candidate to the low-level policy rather than an averaged prediction.</li>
+        <li><strong>Select a subgoal without averaging.</strong> Identify the highest-weight scene point and pass its predicted subgoal gripper configuration to the low-level policy. The scene point itself is not used as the target.</li>
       </ol>
     </section>
 
     <section aria-labelledby="videos-title">
       <h2 id="videos-title">Rollout and prediction visualizations</h2>
-      <p class="prose">The videos show robot execution, the dense candidate predictions, a top-64 view, and the selected subgoal. The top-64 view is a visualization of the candidates; the low-level policy is conditioned on the highest-weight candidate.</p>
+      <p class="prose">The videos show robot execution, the dense candidate predictions, a top-64 view, and the selected subgoal. The top-64 view is a visualization of the candidates; the low-level policy is conditioned on the subgoal predicted by the highest-weight scene point.</p>
       <div class="gallery">
         <figure>
           <video controls autoplay loop muted playsinline preload="metadata" poster="../assets/sweep_to_dustpan_of_size_success_0-poster.jpg" aria-label="Policy rollout">
@@ -127,15 +129,16 @@
           <video controls autoplay loop muted playsinline preload="metadata" poster="../assets/selected-subgoal-poster.jpg" aria-label="Selected subgoal">
             <source src="../assets/viser_demo12.mp4" type="video/mp4">
           </video>
-          <figcaption><strong>Selected subgoal</strong><span>The candidate selected to condition the low-level policy.</span></figcaption>
+          <figcaption><strong>Selected subgoal</strong><span>The subgoal gripper configuration predicted by the highest-weight scene point.</span></figcaption>
         </figure>
       </div>
     </section>
 
     <section aria-labelledby="result-title">
-      <h2 id="result-title">Result and contribution</h2>
-      <div class="result"><p>Conditioning on the highest-weight candidate achieved <strong>72% success on SweepToDustpan</strong> in RLBench.</p></div>
-      <p class="prose" style="margin-top:20px">My work focused on implementing the weighted subgoal conditioning, connecting the selected candidate to the low-level policy, and evaluating the resulting hierarchical system. The weighted displacement model builds on ArticuBot.</p>
+      <h2 id="result-title">Results and interpretation</h2>
+      <div class="result"><p>The hierarchical policy achieved <strong>72% success on SweepToDustpan</strong> in RLBench using weighted subgoal predictions and conditioning on the subgoal predicted by the highest-weight scene point.</p></div>
+      <p class="prose" style="margin-top:20px">These results suggest that preserving multiple weighted subgoal hypotheses may help handle ambiguous observations, where several next subgoals are plausible. My interpretation is that retaining these alternatives before selecting one may provide more robust high-level guidance than collapsing competing predictions into a single averaged pose. Although only one subgoal is ultimately passed to the low-level policy, the high-level prediction retains multiple candidates until selection.</p>
+      <p class="prose" style="margin-top:20px">My work focused on implementing the weighted subgoal conditioning, connecting the subgoal predicted by the highest-weight scene point to the low-level policy, and evaluating the resulting hierarchical system. The weighted displacement model builds on ArticuBot.</p>
     </section>
   </main>
   <footer><div class="wrap"><span>Jaehyuk Chang · Carnegie Mellon University</span><a href="../index.html#research">Back to research</a></div></footer>
