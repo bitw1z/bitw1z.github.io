@@ -79,19 +79,14 @@
     }
 
     .brand {
-      font-size: 20px;
+      font-size: 22px;
       color: var(--ink);
-      font-weight: 650;
-      white-space: nowrap;
+      font-weight: 400;
     }
     
     nav a {
-      font-size: 16px;
+      font-size: 18px;
       color: var(--muted);
-    }
-
-    header .wrap {
-      max-width: 1200px;
     }
 
     nav {
@@ -557,89 +552,22 @@
         <h2 id="research-title">Research &amp; Publications</h2>
       </div>
 
-      <article class="publication">
-        <p class="eyebrow">Hierarchical visuomotor learning</p>
-
-        <h3>
-          GIST: Goals as Implicit Supervision at Training
-          for Visuomotor Policy Learning
-        </h3>
-
-        <p class="authors">
-          Pratik Bhowal, Theyanesh Ramakrishnan*,
-          <strong>Jaehyuk Chang*</strong>, Sriram Krishna,
-          Zackory Erickson, David Held
-        </p>
-
-        <p class="status">
-          Submitted to IEEE ICRA 2027 · * Equal contribution
-        </p>
-
-        <p class="research-summary">
-          My contributions explored the limitations of keyframe-based
-          manipulation on demonstrations without artificial pauses,
-          and the use of learned low-level control and weighted
-          subgoal candidates in hierarchical policies.
-        </p>
-
-        <div class="contributions">
-          <p class="label">My contributions</p>
-
+      <article class="publication" id="smooth-demonstrations">
+        <h3>Hierarchical Policy Learning from Smooth Demonstrations</h3>
+        <div class="research-summary">
           <ul>
-            <li>
-              <strong>Benchmark and failure analysis.</strong>
-              Constructed a benchmark across three RLBench tasks
-              using demonstrations without artificial pauses.
-              RVT-2 with motion planning showed a 53% drop in
-              average success relative to the original benchmark.
-            </li>
-
-            <li>
-              <strong>Goal-conditioned control.</strong>
-              Combined RVT-2 subgoal prediction with a goal-conditioned
-              3D Diffusion Policy, improving SweepToDustpan success
-              from 28% with motion planning to 48%.
-            </li>
-
-            <li>
-              <strong>Weighted subgoal conditioning.</strong>
-              Implemented subgoal conditioning using ArticuBot's
-              weighted displacement model and selected the
-              highest-weight candidate rather than an averaged
-              prediction, achieving 72% success on SweepToDustpan.
-            </li>
+            <li>Investigated limitations of keyframe-based motion planning by constructing a benchmark of demonstrations <strong>without artificial pauses</strong> across three RLBench tasks.</li>
+            <li>Trained and evaluated RVT-2 with motion planning on the smoothed RLBench benchmark, observing a <strong>53% drop in average success rate</strong> relative to the original benchmark.</li>
+            <li>Developed a <strong>hierarchical policy</strong> combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy, improving SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</li>
           </ul>
         </div>
-
         <div class="research-links">
-          <a href="https://github.com/bitw1z/subgoal_decomposition_smooth_trajectories">
-            Related implementation
-          </a>
+          <a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">Project website</a>
+          <a href="https://github.com/bitw1z/subgoal_decomposition_smooth_trajectories">Code</a>
         </div>
-
-        <details>
-          <summary>Evaluation context</summary>
-
-          <div class="evaluation">
-            <p>
-              The 53% figure is a relative drop in average task success
-              across three RLBench tasks. The 28%, 48%, and 72%
-              figures refer to SweepToDustpan configurations.
-              These figures do not establish the same improvements
-              across all three tasks.
-            </p>
-
-            <p>
-              The linked repository relates to the smoothed-demonstration
-              experiments; it is not labeled as the complete
-              GIST implementation.
-            </p>
-          </div>
-        </details>
-
         <div style="margin-top: 25px;">
           <p class="label">
-            Related experiments: smooth demonstrations
+            Original and smoothed demonstrations
           </p>
 
           <div class="demo-pair">
@@ -699,10 +627,20 @@
 
           <p class="video-caption">
             Hierarchical policy execution on SweepToDustpan in
-            simulation. Videos from my related
-            subgoal-decomposition project.
+            simulation. RVT-2 predicts subgoals and goal-conditioned 3D Diffusion Policy generates action chunks.
           </p>
         </div>
+      </article>
+
+      <article class="publication" id="subgoal-conditioning" style="margin-top: 40px;">
+        <h3>Uncertainty-Aware Subgoal Conditioning</h3>
+        <p class="research-summary">Implemented subgoal conditioning using ArticuBot's weighted displacement model and selected the highest-weight candidate rather than an averaged prediction, achieving <strong>72% success</strong> on SweepToDustpan in RLBench.</p>
+      </article>
+
+      <article class="publication" id="gist" style="margin-top: 40px;">
+        <h3>GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</h3>
+        <p class="authors">Pratik Bhowal, Theyanesh Ramakrishnan*, <strong>Jaehyuk Chang*</strong>, Sriram Krishna, Zackory Erickson, David Held</p>
+        <p class="status">Submitted to IEEE ICRA 2027 · * Equal contribution</p>
       </article>
     </section>
 
