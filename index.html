@@ -519,6 +519,60 @@
       .research-preview-video { visibility: hidden; }
       .research-preview { background: url("assets/smoothed_demo.jpg") center / cover no-repeat; border-radius: 6px; }
     }
+    .uncertainty-video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .uncertainty-video { visibility: hidden; }
+      .uncertainty-preview { background-image: url("assets/uncertainty-poster.jpg"); }
+    }
+    .publication-wordmark {
+      display: grid;
+      place-items: center;
+      min-height: 150px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--blue);
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .research-thread {
+      position: relative;
+      margin-top: 42px;
+      padding-left: 32px;
+    }
+    .research-thread::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: var(--line);
+    }
+    .research-thread > .publication {
+      position: relative;
+      border-left: 0;
+      padding-left: 0;
+    }
+    .research-thread > .publication::before {
+      content: "";
+      position: absolute;
+      left: -32px;
+      top: 8px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--blue);
+      border-radius: 50%;
+      background: var(--paper);
+    }
   </style>
 </head>
 
@@ -579,20 +633,33 @@
     </div>
 
     <section id="research" aria-labelledby="research-title">
-      <div class="section-head">
-        <h2 id="research-title">Research &amp; Publications</h2>
-      </div>
-
+      <div class="section-head"><h2 id="research-title">Research &amp; Publications</h2></div>
+      <article class="publication research-entry" id="gist">
+        <a class="research-preview" href="https://gist-implicit-subgoal.github.io/" aria-label="View the GIST project website">
+          <img src="assets/gist-teaser.webp" alt="GIST training architecture, subgoal mixture predictions, and evaluation results" width="2400" height="1764" loading="lazy">
+        </a>
+        <div>
+          <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a></h3>
+          <p class="authors">Pratik Bhowal, Theyanesh Ramakrishnan*, <strong>Jaehyuk Chang*</strong>, Sriram Krishna, Zackory Erickson, David Held</p>
+          <p class="status">Submitted to IEEE ICRA 2027 · * Equal contribution</p>
+          <p class="research-summary">GIST uses auxiliary Gaussian-mixture subgoal prediction during training to shape visual representations for end-to-end manipulation. The auxiliary head is removed at deployment, so the policy acts without a high-level predictor or subgoal input. Subgoal supervision improves real-world full-task success by <strong>33.3 percentage points</strong> over the same policy trained without the auxiliary loss.</p>
+          <div class="research-links">
+            <a href="https://gist-implicit-subgoal.github.io/">Project website</a>
+            <a href="https://gist-implicit-subgoal.github.io/assets/GIST.pdf">Paper</a>
+          </div>
+        </div>
+      </article>
+      <div class="research-thread">
       <article class="publication research-entry" id="smooth-demonstrations">
-        <a class="research-preview" href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/" aria-label="View RLBench-NoSTOP project">
+        <a class="research-preview" href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/" aria-label="View No-STOP RLBench project">
           <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/smoothed_demo.jpg" aria-label="Smoothed RLBench demonstration without artificial pauses" width="200" height="200">
             <source src="assets/smoothed_demo.mp4" type="video/mp4">
             <img src="assets/smoothed_demo.jpg" alt="Smoothed RLBench demonstration" width="200" height="200">
           </video>
         </a>
         <div>
-          <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">RLBench-NoSTOP: Limitations of Keyframe-Based Motion Planning and Improvements with Hierarchical Policies</a></h3>
-          <p class="research-summary">A modified RLBench benchmark without artificial pauses, designed to study the limitations of policies that combine keyframe prediction with motion planning, such as RVT and PerAct. Combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy improved SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</p>
+          <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Hierarchical Policy Learning from Smooth Demonstrations</a></h3>
+          <p class="research-summary">A modified RLBench benchmark without artificial pauses, designed to study the limitations of keyframe-based manipulation. Combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy improved SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</p>
           <div class="research-links">
             <a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">Project website</a>
             <a href="https://github.com/bitw1z/subgoal_decomposition_smooth_trajectories">Code</a>
@@ -600,16 +667,20 @@
         </div>
       </article>
 
-      <article class="publication" id="subgoal-conditioning" style="margin-top: 40px;">
-        <h3>Uncertainty-Aware Subgoal Conditioning</h3>
-        <p class="research-summary">Implemented subgoal conditioning using ArticuBot's weighted displacement model and selected the highest-weight candidate rather than an averaged prediction, achieving <strong>72% success</strong> on SweepToDustpan in RLBench.</p>
+      <article class="publication research-entry" id="subgoal-conditioning" style="margin-top: 40px;">
+        <a class="research-preview uncertainty-preview" href="assets/viser_demo6.mp4" aria-label="Watch the full subgoal conditioning visualization">
+          <video class="uncertainty-video" autoplay loop muted playsinline preload="metadata" poster="assets/uncertainty-poster.jpg" aria-label="3D visualization of subgoal conditioning" width="1920" height="1080">
+            <source src="assets/viser_demo6.mp4" type="video/mp4">
+            <img src="assets/uncertainty-poster.jpg" alt="3D visualization of subgoal conditioning">
+          </video>
+        </a>
+        <div>
+          <h3>Uncertainty-Aware Subgoal Conditioning</h3>
+          <p class="research-summary">Explored weighted subgoal predictions to address errors that propagate from high-level planning to low-level execution. Conditioning the low-level policy on the highest-weight candidate rather than an averaged prediction achieved <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
+          <div class="research-links"><a href="assets/viser_demo6.mp4">Video</a></div>
+        </div>
       </article>
-
-      <article class="publication" id="gist" style="margin-top: 40px;">
-        <h3>GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</h3>
-        <p class="authors">Pratik Bhowal, Theyanesh Ramakrishnan*, <strong>Jaehyuk Chang*</strong>, Sriram Krishna, Zackory Erickson, David Held</p>
-        <p class="status">Submitted to IEEE ICRA 2027 · * Equal contribution</p>
-      </article>
+      </div>
     </section>
 
     <section id="projects" aria-labelledby="projects-title">
