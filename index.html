@@ -546,32 +546,64 @@
     .research-thread {
       position: relative;
       margin-top: 42px;
-      padding-left: 32px;
-    }
-    .research-thread::before {
-      content: "";
-      position: absolute;
-      left: 4px;
-      top: 12px;
-      bottom: 12px;
-      width: 2px;
-      background: var(--line);
+      border-left: 3px solid var(--blue);
+      padding-left: 25px;
     }
     .research-thread > .publication {
       position: relative;
       border-left: 0;
       padding-left: 0;
     }
-    .research-thread > .publication::before {
+    .research-thread > #subgoal-conditioning::before {
       content: "";
       position: absolute;
       left: -32px;
       top: 8px;
-      width: 10px;
-      height: 10px;
+      width: 12px;
+      height: 12px;
       border: 2px solid var(--blue);
       border-radius: 50%;
       background: var(--paper);
+    }
+    @media (max-width: 720px) {
+      .research-thread { padding-left: 17px; }
+      .research-thread > #subgoal-conditioning::before { left: -24px; }
+    }
+    .submission-note {
+      font-size: 0.8em;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gist-preview {
+        background-image: url("https://gist-implicit-subgoal.github.io/assets/video/gist_video_poster.jpg");
+      }
+    }
+    .research-expanded .research-summary {
+      margin: 15px 0;
+    }
+    .research-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 25px;
+    }
+    .research-gallery figure { margin: 0; min-width: 0; }
+    .research-gallery [hidden] { display: none; }
+    .research-gallery video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #f1f4f7;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .research-gallery figcaption { font-size: 14px; line-height: 1.6; margin-top: 10px; }
+    .research-gallery figcaption strong { display: block; color: var(--ink); }
+    .research-gallery figcaption span { display: block; color: var(--muted); }
+    @media (max-width: 720px) {
+      .research-gallery { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -635,13 +667,15 @@
     <section id="research" aria-labelledby="research-title">
       <div class="section-head"><h2 id="research-title">Research &amp; Publications</h2></div>
       <article class="publication research-entry" id="gist">
-        <a class="research-preview" href="https://gist-implicit-subgoal.github.io/" aria-label="View the GIST project website">
-          <img src="assets/gist-teaser.webp" alt="GIST training architecture, subgoal mixture predictions, and evaluation results" width="2400" height="1764" loading="lazy">
+        <a class="research-preview gist-preview" href="https://gist-implicit-subgoal.github.io/" aria-label="View the GIST project website">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="https://gist-implicit-subgoal.github.io/assets/video/gist_video_poster.jpg" aria-label="GIST project video" width="200" height="200">
+            <source src="https://gist-implicit-subgoal.github.io/assets/gist_video.mp4" type="video/mp4">
+            <img src="https://gist-implicit-subgoal.github.io/assets/video/gist_video_poster.jpg" alt="GIST project video preview">
+          </video>
         </a>
         <div>
-          <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a></h3>
-          <p class="authors">Pratik Bhowal, Theyanesh Ramakrishnan*, <strong>Jaehyuk Chang*</strong>, Sriram Krishna, Zackory Erickson, David Held</p>
-          <p class="status">Submitted to IEEE ICRA 2027 · * Equal contribution</p>
+          <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a> </h3>
+          <p class="status">Submitted to IEEE ICRA 2027 ·</p>
           <p class="research-summary">GIST uses auxiliary Gaussian-mixture subgoal prediction during training to shape visual representations for end-to-end manipulation. The auxiliary head is removed at deployment, so the policy acts without a high-level predictor or subgoal input. Subgoal supervision improves real-world full-task success by <strong>33.3 percentage points</strong> over the same policy trained without the auxiliary loss.</p>
           <div class="research-links">
             <a href="https://gist-implicit-subgoal.github.io/">Project website</a>
@@ -667,17 +701,35 @@
         </div>
       </article>
 
-      <article class="publication research-entry" id="subgoal-conditioning" style="margin-top: 40px;">
-        <a class="research-preview uncertainty-preview" href="assets/viser_demo6.mp4" aria-label="Watch the full subgoal conditioning visualization">
-          <video class="uncertainty-video" autoplay loop muted playsinline preload="metadata" poster="assets/uncertainty-poster.jpg" aria-label="3D visualization of subgoal conditioning" width="1920" height="1080">
-            <source src="assets/viser_demo6.mp4" type="video/mp4">
-            <img src="assets/uncertainty-poster.jpg" alt="3D visualization of subgoal conditioning">
-          </video>
-        </a>
-        <div>
-          <h3>Uncertainty-Aware Subgoal Conditioning</h3>
-          <p class="research-summary">Explored weighted subgoal predictions to address errors that propagate from high-level planning to low-level execution. Conditioning the low-level policy on the highest-weight candidate rather than an averaged prediction achieved <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
-          <div class="research-links"><a href="assets/viser_demo6.mp4">Video</a></div>
+      <article class="publication research-expanded" id="subgoal-conditioning" style="margin-top: 40px;">
+        <h3>Uncertainty-Aware Subgoal Conditioning</h3>
+        <p class="research-summary">High-level policies trained to predict a single subgoal can struggle when similar observations admit multiple valid next subgoals. A single regressed prediction can fall between these alternatives, producing an unsuitable target whose error propagates to the low-level policy and causes manipulation failures.</p>
+        <p class="research-summary">To preserve these alternatives, I used ArticuBot's weighted displacement model to predict <strong>4,500 point-wise subgoal candidates and their weights</strong>. The low-level policy is conditioned on the <strong>highest-weight candidate</strong> rather than an averaged prediction, achieving <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
+        <div class="research-gallery" aria-label="Subgoal conditioning visualizations">
+            <figure>
+              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/sweep_to_dustpan_of_size_success_0-poster.jpg" aria-label="Policy rollout">
+                <source src="assets/sweep_to_dustpan_of_size_success_0.mp4" type="video/mp4">
+              </video>
+              <figcaption><strong>Policy rollout</strong><span>Robot execution on SweepToDustpan in RLBench.</span></figcaption>
+            </figure>
+            <figure id="dense-subgoal-video">
+              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/viser_demo_4500-poster.jpg" aria-label="4,500 candidate predictions">
+                <source src="assets/viser_demo_4500.mp4" type="video/mp4">
+              </video>
+              <figcaption><strong>4,500 candidate predictions</strong><span>Dense point-wise subgoal predictions from the weighted displacement model.</span></figcaption>
+            </figure>
+            <figure>
+              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/viser_demo_top64-poster.jpg" aria-label="Top-64 candidates">
+                <source src="assets/viser_demo_top64.mp4" type="video/mp4">
+              </video>
+              <figcaption><strong>Top-64 candidates</strong><span>A closer view of the top-ranked subgoal candidates.</span></figcaption>
+            </figure>
+            <figure id="selected-subgoal-video">
+              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/selected-subgoal-poster.jpg" aria-label="Selected subgoal">
+                <source src="assets/viser_demo12.mp4" type="video/mp4">
+              </video>
+              <figcaption><strong>Selected subgoal</strong><span>The candidate selected to condition the low-level policy.</span></figcaption>
+            </figure>
         </div>
       </article>
       </div>
