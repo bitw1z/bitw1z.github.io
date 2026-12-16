@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jaehyuk Chang's research on weighted subgoal candidates for hierarchical manipulation, with rollout and prediction visualizations.">
+  <title>Uncertainty-Aware Subgoal Conditioning | Jaehyuk Chang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#202a35; --muted:#5c6876; --blue:#235a9d; --line:#dce3e9; --paper:#fbfcfd; --soft:#eef3f8; --font:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:100px; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.75 var(--font); }
+    a { color:var(--blue); text-decoration:none; }
+    a:hover { text-decoration:underline; text-underline-offset:4px; }
+    a:focus-visible { outline:3px solid #659be0; outline-offset:5px; }
+    .wrap { max-width:1020px; margin:auto; padding:0 36px; }
+    header { position:sticky; top:0; z-index:2; border-bottom:1px solid var(--line); background:rgba(251,252,253,.97); }
+    .nav { min-height:80px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { font-size:22px; font-weight:400; color:var(--ink); }
+    nav { display:flex; gap:23px; flex-wrap:wrap; }
+    nav a { font-size:18px; color:var(--muted); }
+    .project-intro { padding:58px 0 35px; }
+    .back { display:inline-block; font-size:15px; margin-bottom:25px; }
+    h1 { font-size:clamp(32px,4.5vw,44px); font-weight:600; line-height:1.2; letter-spacing:-.035em; margin:0 0 18px; max-width:850px; }
+    .lead { max-width:760px; font-size:19px; color:var(--muted); margin:0; }
+    section { padding:30px 0; border-top:1px solid var(--line); }
+    h2 { font-size:26px; font-weight:600; line-height:1.4; letter-spacing:-.02em; margin:0 0 18px; }
+    p { margin:0 0 16px; }
+    .prose { max-width:800px; }
+    .approach { margin:0; padding-left:22px; max-width:800px; }
+    .approach li { padding-left:5px; margin:13px 0; }
+    .gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 24px; margin-top:25px; }
+    figure { margin:0; min-width:0; }
+    video { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; background:#f1f4f7; border:1px solid var(--line); border-radius:6px; }
+    figcaption { margin-top:11px; font-size:15px; line-height:1.6; }
+    figcaption strong { display:block; margin-bottom:4px; }
+    figcaption span { display:block; color:var(--muted); }
+    .result { background:var(--soft); border-left:3px solid var(--blue); border-radius:0 6px 6px 0; padding:22px 25px; max-width:800px; }
+    .result p { margin:0; }
+    .result strong { color:var(--blue); }
+    footer { margin-top:35px; border-top:1px solid var(--line); padding:25px 0 35px; color:var(--muted); font-size:14px; }
+    footer .wrap { display:flex; justify-content:space-between; gap:20px; }
+    .skip { position:absolute; left:10px; top:-100px; padding:8px; background:white; }
+    .skip:focus { top:8px; z-index:5; }
+    @media(max-width:720px) {
+      .wrap { padding:0 23px; }
+      .nav { display:block; min-height:0; padding:15px 0; }
+      nav { gap:15px; margin-top:8px; }
+      nav a { font-size:16px; }
+      body { font-size:16px; }
+      .project-intro { padding:35px 0 28px; }
+      .lead { font-size:17px; }
+      .gallery { grid-template-columns:1fr; }
+      .result { padding:18px; }
+      footer .wrap { display:block; }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../index.html">Jaehyuk Chang</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#teaching">Teaching</a>
+        <a href="../assets/Jaehyuk_Chang_CV.pdf">CV</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="project-intro">
+      <a class="back" href="../index.html#subgoal-conditioning">Research &amp; Publications</a>
+      <h1>Uncertainty-Aware Subgoal Conditioning</h1>
+      <p class="lead">Representing multiple possible subgoals before selecting a target for low-level control.</p>
+    </div>
+
+    <section aria-labelledby="motivation-title">
+      <h2 id="motivation-title">Why a single prediction can fail</h2>
+      <div class="prose">
+        <p>In a hierarchical manipulation policy, a high-level model predicts an intermediate subgoal and a low-level policy generates actions to reach it. An incorrect high-level target can therefore propagate into low-level execution and cause a manipulation failure.</p>
+        <p>This is particularly challenging when similar observations admit multiple valid next subgoals, such as near a transition between task stages. A single regressed prediction can fall between these alternatives rather than representing a valid target. The challenge is to retain the alternatives before deciding which subgoal should condition the low-level policy.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="approach-title">
+      <h2 id="approach-title">Weighted subgoal candidates</h2>
+      <div class="prose">
+        <p>I implemented subgoal conditioning using <strong>ArticuBot's weighted displacement model</strong>, representing the prediction as a set of candidates and their weights rather than collapsing it into one averaged pose.</p>
+      </div>
+      <ol class="approach">
+        <li><strong>Predict multiple candidates.</strong> Generate 4,500 point-wise subgoal candidates and their associated weights.</li>
+        <li><strong>Inspect the candidate distribution.</strong> Visualize the full candidate set and the top-64 candidates to examine the spatial structure of the predictions.</li>
+        <li><strong>Condition on a selected target.</strong> Pass the highest-weight candidate to the low-level policy rather than an averaged prediction.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="videos-title">
+      <h2 id="videos-title">Rollout and prediction visualizations</h2>
+      <p class="prose">The videos show robot execution, the dense candidate predictions, a top-64 view, and the selected subgoal. The top-64 view is a visualization of the candidates; the low-level policy is conditioned on the highest-weight candidate.</p>
+      <div class="gallery">
+        <figure>
+          <video controls autoplay loop muted playsinline preload="metadata" poster="../assets/sweep_to_dustpan_of_size_success_0-poster.jpg" aria-label="Policy rollout">
+            <source src="../assets/sweep_to_dustpan_of_size_success_0.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Policy rollout</strong><span>Robot execution on SweepToDustpan in RLBench.</span></figcaption>
+        </figure>
+        <figure>
+          <video controls autoplay loop muted playsinline preload="metadata" poster="../assets/viser_demo_4500-poster.jpg" aria-label="4500 candidate predictions">
+            <source src="../assets/viser_demo_4500.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>4,500 candidate predictions</strong><span>Dense point-wise subgoal predictions from the weighted displacement model.</span></figcaption>
+        </figure>
+        <figure>
+          <video controls autoplay loop muted playsinline preload="metadata" poster="../assets/viser_demo_top64-poster.jpg" aria-label="Top-64 candidates">
+            <source src="../assets/viser_demo_top64.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Top-64 candidates</strong><span>A closer view of the top-ranked subgoal candidates.</span></figcaption>
+        </figure>
+        <figure>
+          <video controls autoplay loop muted playsinline preload="metadata" poster="../assets/selected-subgoal-poster.jpg" aria-label="Selected subgoal">
+            <source src="../assets/viser_demo12.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Selected subgoal</strong><span>The candidate selected to condition the low-level policy.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">Result and contribution</h2>
+      <div class="result"><p>Conditioning on the highest-weight candidate achieved <strong>72% success on SweepToDustpan</strong> in RLBench.</p></div>
+      <p class="prose" style="margin-top:20px">My work focused on implementing the weighted subgoal conditioning, connecting the selected candidate to the low-level policy, and evaluating the resulting hierarchical system. The weighted displacement model builds on ArticuBot.</p>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>Jaehyuk Chang · Carnegie Mellon University</span><a href="../index.html#research">Back to research</a></div></footer>
+  <script>
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('video').forEach(video => {
+        video.autoplay = false;
+        video.pause();
+      });
+    }
+  </script>
+</body>
+</html>

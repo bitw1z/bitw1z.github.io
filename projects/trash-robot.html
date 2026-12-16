@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trash collection robot: Jaehyuk Chang's initial manipulation concepts, gripper sketches, and torque estimates for actuator selection.">
+  <title>Trash Collection Robot | Jaehyuk Chang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#202a35; --muted:#5c6876; --blue:#235a9d; --line:#dce3e9; --paper:#fbfcfd; --soft:#eef3f8; --font:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:100px; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.75 var(--font); }
+    a { color:var(--blue); text-decoration:none; }
+    a:hover { text-decoration:underline; text-underline-offset:4px; }
+    a:focus-visible { outline:3px solid #659be0; outline-offset:5px; }
+    .wrap { max-width:1020px; margin:auto; padding:0 36px; }
+    header { position:sticky; top:0; z-index:2; border-bottom:1px solid var(--line); background:rgba(251,252,253,.97); }
+    .nav { min-height:80px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { font-size:22px; font-weight:400; color:var(--ink); }
+    nav { display:flex; gap:23px; flex-wrap:wrap; }
+    nav a { font-size:18px; color:var(--muted); }
+    .project-intro { padding:58px 0 35px; }
+    .back { display:inline-block; font-size:15px; margin-bottom:25px; }
+    h1 { font-size:clamp(32px,4.5vw,44px); font-weight:600; line-height:1.2; letter-spacing:-.035em; margin:0 0 18px; max-width:850px; }
+    .lead { max-width:760px; font-size:19px; color:var(--muted); margin:0; }
+    section { padding:30px 0; border-top:1px solid var(--line); }
+    h2 { font-size:26px; font-weight:600; line-height:1.4; letter-spacing:-.02em; margin:0 0 18px; }
+    p { margin:0 0 16px; }
+    .prose { max-width:800px; }
+    .approach { margin:0; padding-left:22px; max-width:800px; }
+    .approach li { padding-left:5px; margin:13px 0; }
+    .gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 24px; margin-top:25px; }
+    figure { margin:0; min-width:0; }
+    video { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; background:#f1f4f7; border:1px solid var(--line); border-radius:6px; }
+    figcaption { margin-top:11px; font-size:15px; line-height:1.6; }
+    figcaption strong { display:block; margin-bottom:4px; }
+    figcaption span { display:block; color:var(--muted); }
+    .result { background:var(--soft); border-left:3px solid var(--blue); border-radius:0 6px 6px 0; padding:22px 25px; max-width:800px; }
+    .result p { margin:0; }
+    .result strong { color:var(--blue); }
+    footer { margin-top:35px; border-top:1px solid var(--line); padding:25px 0 35px; color:var(--muted); font-size:14px; }
+    footer .wrap { display:flex; justify-content:space-between; gap:20px; }
+    .skip { position:absolute; left:10px; top:-100px; padding:8px; background:white; }
+    .skip:focus { top:8px; z-index:5; }
+    @media(max-width:720px) {
+      .wrap { padding:0 23px; }
+      .nav { display:block; min-height:0; padding:15px 0; }
+      nav { gap:15px; margin-top:8px; }
+      nav a { font-size:16px; }
+      body { font-size:16px; }
+      .project-intro { padding:35px 0 28px; }
+      .lead { font-size:17px; }
+      .gallery { grid-template-columns:1fr; }
+      .result { padding:18px; }
+      footer .wrap { display:block; }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  
+    .project-meta { color:var(--muted); font-size:15px; margin:18px 0 0; }
+    .sketches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:25px 0 8px; }
+    .sketches img { display:block; width:100%; height:500px; object-fit:contain; border-radius:6px; background:#fff; border:1px solid var(--line); }
+    .sketches a { display:block; }
+    .table-wrap { overflow-x:auto; margin:22px 0; }
+    table { width:100%; border-collapse:collapse; font-size:16px; text-align:left; }
+    th,td { padding:13px 15px; border-bottom:1px solid var(--line); }
+    th { font-weight:600; background:var(--soft); }
+    .equation { font-size:20px; padding:18px 23px; border-left:3px solid var(--blue); background:var(--soft); margin:20px 0; }
+    .note { font-size:15px; color:var(--muted); }
+    details { margin-top:25px; border:1px solid var(--line); border-radius:6px; padding:15px 18px; }
+    summary { cursor:pointer; font-weight:500; color:var(--blue); }
+    details img { width:100%; height:auto; display:block; max-width:760px; margin:20px auto 0; }
+    @media(max-width:720px) { .sketches { grid-template-columns:1fr; } .sketches img { height:auto; max-height:650px; } }
+
+    .prototype-photo { margin:25px 0; max-width:620px; }
+    .prototype-photo img { display:block; width:100%; height:auto; max-height:580px; object-fit:contain; border-radius:6px; background:var(--soft); border:1px solid var(--line); }
+    .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,340px)); gap:28px; margin-top:25px; }
+    .gripper-tests video { width:100%; aspect-ratio:9/16; object-fit:contain; background:var(--soft); }
+    @media(max-width:720px) { .gripper-tests { grid-template-columns:minmax(0,340px); } }
+  </style>
+</head><body>
+  <a class="skip" href="#main">Skip to content</a>
+<header>
+    <div class="wrap nav">
+      <a class="brand" href="../index.html">Jaehyuk Chang</a>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#teaching">Teaching</a>
+        <a href="../assets/Jaehyuk_Chang_CV.pdf">CV</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="project-intro">
+      <a class="back" href="../index.html#trash-robot">Selected Projects</a>
+      <h1>Trash Collection Robot: Mechanical Design and Fabrication</h1>
+      <p class="lead">Designing a manipulation system for collecting paper, a water bottle, and a small bean bag using a mobile base.</p>
+      <p class="project-meta">Aug – Dec 2026</p>
+    </div>
+
+    <section aria-labelledby="problem-title">
+      <h2 id="problem-title">The design challenge</h2>
+      <div class="prose">
+        <p>Given a mobile base, the task was to construct a system that could collect three different objects—paper, a plastic water bottle, and a small bean bag—and deposit them into a bin. The manipulation mechanism needed to accommodate objects with different shapes, stiffnesses, and weights.</p>
+        <p>I began by proposing initial concepts for how the robot could grasp an object, lift it, move it to the bin, and release it. These sketches provided a starting point for discussing the mechanism and estimating the actuator requirements.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="concept-title">
+      <h2 id="concept-title">Initial arm and gripper concepts</h2>
+      <div class="prose">
+        <p>My initial concept used an articulated arm mounted on the mobile base and a servo-driven gripper. The intended sequence was to grasp the object, lift and transport it, then open the gripper above the bin.</p>
+        <p>The proposed gripper combined narrow contact regions for paper with curved finger surfaces for the bottle. I considered roughened or rubber contact surfaces to improve grip. A geared linkage would coordinate the opening and closing of the fingers.</p>
+        <p>I also sketched the arm assembly and possible servo mounting arrangements to begin working through how the joints and gripper could be integrated.</p>
+      </div>
+      <div class="sketches">
+        <figure>
+          <a href="../assets/trash-robot-concept.webp"><img src="../assets/trash-robot-concept.webp" alt="Initial grasp, lift, and drop sequence with a geared gripper concept" loading="lazy"></a>
+          <figcaption><strong>Manipulation sequence and gripper concept</strong><span>My initial proposal for grasping, lifting, and dropping waste, with different finger contact regions for paper and the bottle. Select the sketch to view it at full size.</span></figcaption>
+        </figure>
+        <figure>
+          <a href="../assets/trash-robot-arm-layout.webp"><img src="../assets/trash-robot-arm-layout.webp" alt="Initial arm structure and servo mounting sketches" loading="lazy"></a>
+          <figcaption><strong>Arm structure and actuator layout</strong><span>Early sketches exploring the arm assembly, joint actuation, and gripper servo placement.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="torque-title">
+      <h2 id="torque-title">From a concept to actuator requirements</h2>
+      <div class="prose">
+        <p>Before selecting motors and gear ratios, I estimated the joint torques needed to support the payload. For this initial calculation, I modeled a planar two-link arm with approximately 0.30 m links and a 0.45 kg payload.</p>
+        <p>I used the Jacobian-transpose relation to map the downward payload force into joint torques. With both links extended horizontally, the payload produces the largest gravitational moment arms in this model.</p>
+        <div class="equation"><var>τ</var> = <var>J</var><sup>T</sup><var>F</var></div>
+        <p>The payload weight is approximately 4.41 N. Its moment arms are 0.60 m about the first joint and 0.30 m about the second joint, giving the following torque magnitudes:</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Joint</th><th scope="col">Payload-only torque</th><th scope="col">Initial target with 3× margin</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Joint 1</th><td>≈ 2.65 N·m</td><td>≈ 7.95 N·m</td></tr>
+            <tr><th scope="row">Joint 2</th><td>≈ 1.32 N·m</td><td>≈ 3.97 N·m</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>These estimates gave me a starting point for comparing motors and deciding how much gear reduction might be needed at each joint.</p>
+        <p class="note">This was a preliminary payload-only estimate. The link, motor, and gripper masses were not explicitly included, and the calculation did not model friction or dynamic loads. I used a factor of three as an initial sizing margin. Values above are rounded after applying the margin.</p>
+      </div>
+      <details>
+        <summary>View my original torque calculation</summary>
+        <img src="../assets/trash-robot-torque-notes.webp" alt="Handwritten Jacobian-based payload torque estimate and initial factor-of-three sizing margin" loading="lazy">
+      </details>
+    </section>
+
+    <section aria-labelledby="gripper-prototype-title">
+      <h2 id="gripper-prototype-title">Gripper-first prototyping</h2>
+      <div class="prose">
+        <p>I first designed the gripper in <strong>Onshape</strong> and fabricated a <strong>3D-printed prototype</strong>. Before integrating the complete arm, I wanted to check whether the same mechanism could securely grasp at least two of the target objects: the plastic water bottle and the small bean bag.</p>
+        <p>This let me test the grasping mechanism early, moving from the initial sketches to a physical prototype. The printed fingers and geared linkage formed the first assembly used for these grasping tests.</p>
+      </div>
+      <figure class="prototype-photo">
+        <a href="../assets/trash-robot-printed-gripper.webp"><img src="../assets/trash-robot-printed-gripper.webp" alt="Red 3D-printed gripper fingers and geared linkage designed in Onshape" loading="lazy"></a>
+        <figcaption><strong>3D-printed gripper prototype</strong><span>The physical gripper assembly produced from my Onshape design. Select the image to view it at full size.</span></figcaption>
+      </figure>
+      <div class="prose">
+        <p>In the initial tests, the gripper securely held both the bottle and the bean bag. These trials focused on validating the gripper itself with two objects of different shapes and compliance.</p>
+      </div>
+      <div class="gripper-tests">
+        <figure>
+          <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-bottle-grasp-poster.jpg" aria-label="Initial water bottle grasp test">
+            <source src="../assets/trash-robot-bottle-grasp.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Water bottle grasp</strong><span>Initial prototype test showing the gripper holding the plastic water bottle.</span></figcaption>
+        </figure>
+        <figure>
+          <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-beanbag-grasp-poster.jpg" aria-label="Initial bean bag grasp test">
+            <source src="../assets/trash-robot-beanbag-grasp.mp4" type="video/mp4">
+          </video>
+          <figcaption><strong>Bean bag grasp</strong><span>Initial prototype test showing the gripper holding the small bean bag.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>Jaehyuk Chang · Carnegie Mellon University</span><a href="../index.html#trash-robot">Back to projects</a></div></footer>
+
+</body></html>

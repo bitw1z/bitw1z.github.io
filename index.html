@@ -530,7 +530,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .uncertainty-video { visibility: hidden; }
-      .uncertainty-preview { background-image: url("assets/uncertainty-poster.jpg"); }
+      .uncertainty-preview { background-image: url("assets/viser_demo_top64-poster.jpg"); }
     }
     .publication-wordmark {
       display: grid;
@@ -605,6 +605,30 @@
     @media (max-width: 720px) {
       .research-gallery { grid-template-columns: 1fr; }
     }
+    .project-links { flex-wrap: wrap; gap: 12px 24px; }
+    .project-video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      margin-top: 20px;
+      background: var(--soft);
+    }
+    .project-video iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .preview-task-label {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+    }
   </style>
 </head>
 
@@ -674,8 +698,7 @@
           </video>
         </a>
         <div>
-          <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a> </h3>
-          <p class="status">Submitted to IEEE ICRA 2027 ·</p>
+          <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a> <span class="submission-note">(Submitted to IEEE ICRA 2027)</span></h3>
           <p class="research-summary">GIST uses auxiliary Gaussian-mixture subgoal prediction during training to shape visual representations for end-to-end manipulation. The auxiliary head is removed at deployment, so the policy acts without a high-level predictor or subgoal input. Subgoal supervision improves real-world full-task success by <strong>33.3 percentage points</strong> over the same policy trained without the auxiliary loss.</p>
           <div class="research-links">
             <a href="https://gist-implicit-subgoal.github.io/">Project website</a>
@@ -686,10 +709,11 @@
       <div class="research-thread">
       <article class="publication research-entry" id="smooth-demonstrations">
         <a class="research-preview" href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/" aria-label="View No-STOP RLBench project">
-          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/smoothed_demo.jpg" aria-label="Smoothed RLBench demonstration without artificial pauses" width="200" height="200">
+          <video id="no-stop-video" class="research-preview-video" autoplay muted playsinline preload="metadata" poster="assets/smoothed_demo.jpg" aria-label="Smoothed RLBench demonstration without artificial pauses" width="200" height="200">
             <source src="assets/smoothed_demo.mp4" type="video/mp4">
             <img src="assets/smoothed_demo.jpg" alt="Smoothed RLBench demonstration" width="200" height="200">
           </video>
+          <span class="preview-task-label" id="no-stop-task-label">SweepToDustpan</span>
         </a>
         <div>
           <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Hierarchical Policy Learning from Smooth Demonstrations</a></h3>
@@ -701,35 +725,17 @@
         </div>
       </article>
 
-      <article class="publication research-expanded" id="subgoal-conditioning" style="margin-top: 40px;">
-        <h3>Uncertainty-Aware Subgoal Conditioning</h3>
-        <p class="research-summary">High-level policies trained to predict a single subgoal can struggle when similar observations admit multiple valid next subgoals. A single regressed prediction can fall between these alternatives, producing an unsuitable target whose error propagates to the low-level policy and causes manipulation failures.</p>
-        <p class="research-summary">To preserve these alternatives, I used ArticuBot's weighted displacement model to predict <strong>4,500 point-wise subgoal candidates and their weights</strong>. The low-level policy is conditioned on the <strong>highest-weight candidate</strong> rather than an averaged prediction, achieving <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
-        <div class="research-gallery" aria-label="Subgoal conditioning visualizations">
-            <figure>
-              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/sweep_to_dustpan_of_size_success_0-poster.jpg" aria-label="Policy rollout">
-                <source src="assets/sweep_to_dustpan_of_size_success_0.mp4" type="video/mp4">
-              </video>
-              <figcaption><strong>Policy rollout</strong><span>Robot execution on SweepToDustpan in RLBench.</span></figcaption>
-            </figure>
-            <figure id="dense-subgoal-video">
-              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/viser_demo_4500-poster.jpg" aria-label="4,500 candidate predictions">
-                <source src="assets/viser_demo_4500.mp4" type="video/mp4">
-              </video>
-              <figcaption><strong>4,500 candidate predictions</strong><span>Dense point-wise subgoal predictions from the weighted displacement model.</span></figcaption>
-            </figure>
-            <figure>
-              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/viser_demo_top64-poster.jpg" aria-label="Top-64 candidates">
-                <source src="assets/viser_demo_top64.mp4" type="video/mp4">
-              </video>
-              <figcaption><strong>Top-64 candidates</strong><span>A closer view of the top-ranked subgoal candidates.</span></figcaption>
-            </figure>
-            <figure id="selected-subgoal-video">
-              <video controls autoplay loop muted playsinline preload="metadata" poster="assets/selected-subgoal-poster.jpg" aria-label="Selected subgoal">
-                <source src="assets/viser_demo12.mp4" type="video/mp4">
-              </video>
-              <figcaption><strong>Selected subgoal</strong><span>The candidate selected to condition the low-level policy.</span></figcaption>
-            </figure>
+      <article class="publication research-entry" id="subgoal-conditioning" style="margin-top: 40px;">
+        <a class="research-preview uncertainty-preview" href="projects/uncertainty-aware-subgoal-conditioning.html" aria-label="Read about uncertainty-aware subgoal conditioning">
+          <video class="uncertainty-video" autoplay loop muted playsinline preload="metadata" poster="assets/viser_demo_top64-poster.jpg" aria-label="Top-64 weighted subgoal candidates" width="1920" height="1080">
+            <source src="assets/viser_demo_top64.mp4" type="video/mp4">
+            <img src="assets/viser_demo_top64-poster.jpg" alt="Top-64 subgoal candidate visualization">
+          </video>
+        </a>
+        <div>
+          <h3><a href="projects/uncertainty-aware-subgoal-conditioning.html">Uncertainty-Aware Subgoal Conditioning</a></h3>
+          <p class="research-summary">Explored weighted subgoal predictions to address errors that propagate from high-level planning to low-level execution. Conditioning the low-level policy on the highest-weight candidate rather than an averaged prediction achieved <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
+          <div class="research-links"><a href="projects/uncertainty-aware-subgoal-conditioning.html">Project details</a></div>
         </div>
       </article>
       </div>
@@ -766,38 +772,6 @@
             ICP with SVD-based alignment to connect LiDAR mapping,
             pose estimation, and autonomous driving.
           </p>
-
-          <p class="tech">
-            Python · PyTorch · ROS 2 · OpenCV · NumPy
-          </p>
-        </div>
-      </article>
-
-      <article class="project">
-        <div class="project-side">
-          <p class="project-type">Visual perception</p>
-          <span>Oct 2024 – Jan 2025</span>
-        </div>
-
-        <div>
-          <h3>Autonomous Vision-Guided Robotic Arm</h3>
-
-          <p>
-            Built a YOLO-based object detection pipeline using an
-            ESP32 camera and checkerboard calibration to support
-            mapping detected object centers into robot-workspace
-            coordinates.
-          </p>
-
-          <p>
-            Integrated perception, coordinate mapping, and motor
-            commands into an automated pick-and-place pipeline,
-            completing 90% of evaluated trials successfully.
-          </p>
-
-          <p class="tech">
-            Python · OpenCV · YOLO · Arduino
-          </p>
         </div>
       </article>
 
@@ -822,10 +796,59 @@
             Validated alternative joint configurations and
             vision-guided motions on a physical xArm7.
           </p>
+        </div>
+      </article>
 
-          <p class="tech">
-            Python · NumPy · xArm SDK
+      <article class="project" id="trash-robot">
+        <div class="project-side">
+          <p class="project-type">Mechanical design</p>
+          <span>Aug – Dec 2026</span>
+        </div>
+        <div>
+          <h3><a href="projects/trash-robot.html">Trash Collection Robot: Mechanical Design and Fabrication</a></h3>
+          <p>Designed and fabricated a robotic arm and gripper using CAD and 3D printing to pick up and place three types of waste—paper, a bean bag, and a plastic water bottle—into a bin.</p>
+          <div class="research-links"><a href="projects/trash-robot.html">Project details</a></div>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="project-side">
+          <p class="project-type">Visual perception</p>
+          <span>Oct 2024 – Jan 2025</span>
+        </div>
+
+        <div>
+          <h3><a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Autonomous Vision-Guided Robotic Arm</a></h3>
+
+          <p>
+            Built a YOLO-based object detection pipeline using an
+            ESP32 camera and checkerboard calibration to support
+            mapping detected object centers into robot-workspace
+            coordinates.
           </p>
+
+          <p>
+            Integrated perception, coordinate mapping, and motor
+            commands into an automated pick-and-place pipeline,
+            completing 90% of evaluated trials successfully.
+          </p>
+
+          <div class="research-links project-links">
+            <a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Blog post</a>
+            <a href="https://bitw1z.medium.com/">Development blog</a>
+            <a href="https://github.com/bitw1z/YOLO-Controlled-Robotic-Arm">Code</a>
+          </div>
+          <div class="project-video">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/zEXQ5RJERkk"
+              title="Computer Vision-Controlled 3-DoF Robotic Arm with Object Detection — final demonstration"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <p class="video-caption"><a href="https://www.youtube.com/watch?v=zEXQ5RJERkk">Watch the final demonstration on YouTube</a></p>
         </div>
       </article>
     </section>
@@ -879,5 +902,33 @@
       <a href="#about">Back to top</a>
     </div>
   </footer>
+  <script>
+    (() => {
+      const video = document.getElementById('no-stop-video');
+      const label = document.getElementById('no-stop-task-label');
+      if (!video || !label) return;
+      const clips = [
+        { name: 'SweepToDustpan', src: 'assets/smoothed_demo.mp4', poster: 'assets/smoothed_demo.jpg' },
+        { name: 'PushButtons', src: 'assets/smoothed-push-buttons.mp4', poster: 'assets/smoothed-push-buttons-poster.jpg' },
+        { name: 'ReachAndDrag', src: 'assets/smoothed-reach-and-drag.mp4', poster: 'assets/smoothed-reach-and-drag-poster.jpg' }
+      ];
+      let current = 0;
+      video.muted = true;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (reducedMotion.matches) video.pause();
+      video.addEventListener('ended', () => {
+        if (reducedMotion.matches) return;
+        current = (current + 1) % clips.length;
+        const clip = clips[current];
+        video.poster = clip.poster;
+        video.src = clip.src;
+        video.setAttribute('aria-label', 'Smoothed RLBench demonstration: ' + clip.name);
+        label.textContent = clip.name;
+        video.load();
+        const playback = video.play();
+        if (playback) playback.catch(() => {});
+      });
+    })();
+  </script>
 </body>
 </html>
