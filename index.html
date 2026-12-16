@@ -506,6 +506,19 @@
       .research-entry { grid-template-columns: 1fr; gap: 18px; }
       .research-preview { max-width: 280px; }
     }
+    .research-preview-video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--soft);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .research-preview-video { visibility: hidden; }
+      .research-preview { background: url("assets/smoothed_demo.jpg") center / cover no-repeat; border-radius: 6px; }
+    }
   </style>
 </head>
 
@@ -572,7 +585,10 @@
 
       <article class="publication research-entry" id="smooth-demonstrations">
         <a class="research-preview" href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/" aria-label="View No-STOP RLBench project">
-          <img src="assets/output.jpg" alt="Hierarchical manipulation experiments in RLBench" loading="lazy" width="200" height="113">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/smoothed_demo.jpg" aria-label="Smoothed RLBench demonstration without artificial pauses" width="200" height="200">
+            <source src="assets/smoothed_demo.mp4" type="video/mp4">
+            <img src="assets/smoothed_demo.jpg" alt="Smoothed RLBench demonstration" width="200" height="200">
+          </video>
         </a>
         <div>
           <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Hierarchical Policy Learning from Smooth Demonstrations</a></h3>
