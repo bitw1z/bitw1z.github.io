@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jaehyuk Chang’s xArm7 project on robot kinematics, tool-tip trajectory generation, and a vision-guided parry.">
+  <title>xArm7 Robot Arm Kinematics and Control | Jaehyuk Chang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #202a35;
+      --muted: #5c6876;
+      --blue: #235a9d;
+      --line: #dce3e9;
+      --paper: #fbfcfd;
+      --font: "DM Sans", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { zoom: .9; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.75 var(--font); }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    a:focus-visible { outline: 3px solid #659be0; outline-offset: 4px; }
+    .wrap { width: min(100%, 1020px); margin-inline: auto; padding-inline: 36px; }
+    header { border-bottom: 1px solid var(--line); }
+    .nav { display: flex; min-height: 80px; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+    .brand { color: var(--ink); font-size: 22px; }
+    .intro { padding-block: 52px 32px; }
+    h1, h2, h3 { line-height: 1.25; letter-spacing: -.025em; }
+    h1 { margin: 0 0 16px; font-size: clamp(31px, 5.2vw, 44px); font-weight: 600; }
+    h2 { margin: 0 0 18px; font-size: 27px; font-weight: 600; }
+    h3 { margin: 0 0 8px; font-size: 19px; }
+    p { margin: 0 0 14px; }
+    .meta, figcaption { color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .meta { margin-bottom: 12px; }
+    .lead { max-width: 740px; font-size: 19px; }
+    .intro p:last-child, .copy p:last-child { margin-bottom: 0; }
+    section { padding-block: 27px; border-top: 1px solid var(--line); }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    figure { margin: 0; min-width: 0; }
+    video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
+    figcaption { margin-top: 8px; }
+    .methods { display: grid; gap: 22px; }
+    footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 680px) {
+      .wrap { padding-inline: 23px; }
+      .nav { min-height: 64px; }
+      .intro { padding-block: 34px 26px; }
+      .split { grid-template-columns: 1fr; gap: 18px; }
+      body { font-size: 16px; }
+      .lead { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap nav" aria-label="Main navigation">
+      <a class="brand" href="../index.html">Jaehyuk Chang</a>
+      <a href="../index.html#xarm7">Back to Projects</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <p class="meta">CMU 16-384 Robot Kinematics and Dynamics · Fall 2026</p>
+      <h1>xArm7 Robot Arm Kinematics and Control</h1>
+      <p class="lead">I implemented kinematics and tool-tip motion planning for a physical seven-joint xArm7. The final demo used a camera to locate a handheld light-up rod and position the robot’s rod for a parry.</p>
+      <p><a href="https://github.com/bitw1z/16384_MileStone/tree/main">View code on GitHub</a></p>
+    </div>
+
+    <section aria-labelledby="parry">
+      <h2 id="parry">Vision-Guided Parry</h2>
+      <div class="split">
+        <div class="copy">
+          <p>The camera supplied the 3D endpoints of the handheld rod. After each operator trigger, I used their midpoint to define a target for the robot’s rod, with an offset along the approach direction.</p>
+          <p>The target was expressed at the tool tip. I converted it to an end-effector pose using the calibrated transform between the flange and the tip, then solved inverse kinematics to command the seven arm joints.</p>
+          <p>The full demo includes the setup, intermediate motions, and final parry trials.</p>
+        </div>
+        <figure>
+          <video controls playsinline preload="metadata" width="480" height="480" poster="../assets/xarm7-full-parry-demo.jpg" aria-label="Full xArm7 parry project demonstration">
+            <source src="../assets/xarm7-full-parry-demo.mp4" type="video/mp4">
+            <a href="../assets/xarm7-full-parry-demo.mp4">Download the full parry demo</a>
+          </video>
+          <figcaption>Full project demo · 3 min 32 s</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="implementation">
+      <h2 id="implementation">Kinematics and Trajectory Generation</h2>
+      <div class="split">
+        <div class="methods">
+          <div class="copy">
+            <h3>Forward and inverse kinematics</h3>
+            <p>I used modified Denavit–Hartenberg transforms to compute the flange pose and a 6 × 7 geometric Jacobian to map joint velocities to end-effector velocities. The final inverse kinematics solver uses damped least squares with position and rotation-vector errors.</p>
+          </div>
+          <div class="copy">
+            <h3>Tool-tip trajectories</h3>
+            <p>For waypoint-based motions, I interpolated position linearly and orientation with quaternion SLERP. I converted each tool-tip waypoint to a flange target, solved for joint angles, and varied the time between commands to ease into and out of the motion.</p>
+          </div>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" width="480" height="480" poster="../assets/xarm7-rkd-writing-preview.jpg" aria-label="xArm7 writing RKD on paper at original speed">
+            <source src="../assets/xarm7-rkd-writing-demo.mp4" type="video/mp4">
+            <a href="../assets/xarm7-rkd-writing-demo.mp4">Download the writing demo</a>
+          </video>
+          <figcaption>Tool-tip motion demo · Writing RKD on paper</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap">Jaehyuk Chang · Carnegie Mellon University</div></footer>
+</body>
+</html>
