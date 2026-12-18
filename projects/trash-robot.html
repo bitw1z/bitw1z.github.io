@@ -84,6 +84,7 @@
 
     .prototype-photo { max-width:360px; }
     .prototype-photo img { display:block; width:100%; height:auto; border-radius:6px; }
+    .initial-gripper-photo { max-width:225px; }
     .final-gripper-photo a {
       display:block;
       position:relative;
@@ -98,10 +99,15 @@
       width:116.36%;
       transform:translate(-1.3%,-13.67%);
     }
-    .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,216px)); gap:20px; margin-top:25px; }
+    .gripper-test-section { margin-top:28px; }
+    .gripper-test-section h3 { font-size:20px; margin:0 0 12px; }
+    .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,216px)); gap:20px; }
     .gripper-tests video { width:100%; aspect-ratio:9/16; object-fit:contain; background:var(--soft); }
     @media(max-width:480px) { .gripper-tests { gap:12px; } }
     .cad-title { font-size:18px; margin:26px 0 12px; }
+    .cad-label { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
+    .cad-label strong { margin:0; }
+    .cad-label a { font-size:15px; font-weight:500; }
     .cad-gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
     .cad-gallery a { display:block; }
     .cad-gallery img { display:block; width:100%; height:210px; object-fit:contain; object-position:center bottom; }
@@ -114,6 +120,9 @@
     }
     .final-robot-media img { display:block; width:100%; height:auto; border-radius:6px; }
     .final-robot-media video { aspect-ratio:1/1; }
+    @media(min-width:721px) {
+      .final-assembly-image { display:grid; align-items:center; aspect-ratio:1/1; }
+    }
     @media(max-width:720px) { .final-robot-media { grid-template-columns:1fr; } }
   </style>
 </head><body>
@@ -198,28 +207,35 @@
       <h2 id="gripper-prototype-title">Gripper-first prototyping</h2>
       <div class="design-layout">
         <div class="prose">
-          <p>I first designed the gripper in <strong>Onshape</strong> and fabricated a <strong>3D-printed prototype</strong>. Before integrating the complete arm, I wanted to check whether the same mechanism could securely grasp at least two of the target objects: the plastic water bottle and the small bean bag.</p>
-          <p>This let me test the grasping mechanism early, moving from the initial sketches to a physical prototype. The printed fingers and geared linkage formed the first assembly used for these grasping tests.</p>
-          <p>In the initial tests, the gripper securely held both the bottle and the bean bag. These trials focused on validating the gripper itself with two objects of different shapes and compliance.</p>
+          <p>I modeled the gripper in <strong>Onshape</strong>, then 3D-printed and assembled the fingers and geared linkage to build the first physical prototype.</p>
         </div>
-        <figure class="prototype-photo">
+        <figure class="prototype-photo initial-gripper-photo">
           <a href="../assets/trash-robot-printed-gripper.webp"><img src="../assets/trash-robot-printed-gripper.webp" alt="Red 3D-printed gripper fingers and geared linkage designed in Onshape" loading="lazy"></a>
-          <figcaption><strong>3D-printed gripper prototype</strong><span>The physical gripper assembly produced from my Onshape design. Select the image to view it at full size.</span></figcaption>
+          <figcaption><strong>3D-printed gripper prototype</strong></figcaption>
         </figure>
       </div>
-      <div class="gripper-tests">
-        <figure>
-          <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-bottle-grasp-poster.jpg" aria-label="Initial water bottle grasp test">
-            <source src="../assets/trash-robot-bottle-grasp.mp4" type="video/mp4">
-          </video>
-          <figcaption><strong>Water bottle grasp</strong><span>Initial prototype test showing the gripper holding the plastic water bottle.</span></figcaption>
-        </figure>
-        <figure>
-          <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-beanbag-grasp-poster.jpg" aria-label="Initial bean bag grasp test">
-            <source src="../assets/trash-robot-beanbag-grasp.mp4" type="video/mp4">
-          </video>
-          <figcaption><strong>Bean bag grasp</strong><span>Initial prototype test showing the gripper holding the small bean bag.</span></figcaption>
-        </figure>
+      <div class="gripper-test-section" aria-labelledby="gripper-tests-title">
+        <h3 id="gripper-tests-title">Initial Gripper Tests</h3>
+        <div class="design-layout">
+          <div class="prose">
+            <p>I tested the gripper on its own before mounting it on the arm. This let me check whether the finger geometry and geared linkage could hold objects with different shapes and stiffnesses without depending on the arm’s motion.</p>
+            <p>The prototype held both the plastic water bottle and the bean bag once positioned between the fingers.</p>
+          </div>
+          <div class="gripper-tests">
+            <figure>
+              <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-bottle-grasp-poster.jpg" aria-label="Initial water bottle grasp test">
+                <source src="../assets/trash-robot-bottle-grasp.mp4" type="video/mp4">
+              </video>
+              <figcaption><strong>Water bottle grasp</strong></figcaption>
+            </figure>
+            <figure>
+              <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-beanbag-grasp-poster.jpg" aria-label="Initial bean bag grasp test">
+                <source src="../assets/trash-robot-beanbag-grasp.mp4" type="video/mp4">
+              </video>
+              <figcaption><strong>Bean bag grasp</strong></figcaption>
+            </figure>
+          </div>
+        </div>
       </div>
     </section>
     <section aria-labelledby="gripper-refinement-title">
@@ -232,7 +248,10 @@
         </div>
         <figure class="prototype-photo final-gripper-photo">
           <a href="../assets/trash-robot-final-gripper.webp" aria-label="View the complete photo of the final gripper"><img src="../assets/trash-robot-final-gripper.webp" alt="Final red 3D-printed gripper with a wider opening and tapered fingertips" width="1536" height="2048" loading="lazy"></a>
-          <figcaption><strong>Final gripper</strong></figcaption>
+          <figcaption class="cad-label">
+            <strong>Final gripper</strong>
+            <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc" aria-label="View the final gripper in Onshape">View in Onshape</a>
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -248,7 +267,10 @@
           <figcaption><strong>Built arm pivot and gear drive</strong></figcaption>
         </figure>
       </div>
-      <h3 class="cad-title">Onshape assembly views</h3>
+      <h3 class="cad-title cad-label">
+        <span>Onshape assembly views</span>
+        <a href="https://cad.onshape.com/documents/6a78779c0c0d058fbf4b2bb2/w/c7b10e94047bc856ee767166/e/83dd88910f1bb5796d9dd7c9?renderMode=0&amp;uiState=6b24b0a6ea5bb2095a2f1cc4" aria-label="View the complete robot assembly in Onshape">View in Onshape</a>
+      </h3>
       <div class="cad-gallery">
         <figure>
           <a href="../assets/trash-robot-onshape-side.webp"><img src="../assets/trash-robot-onshape-side.webp" alt="Onshape side view showing the upright arm and base pivot" width="756" height="1330" loading="lazy"></a>
@@ -268,7 +290,7 @@
       <h2 id="final-robot-title">Final Robot Assembly and Demo</h2>
       <div class="final-robot-media">
         <figure>
-          <a href="../assets/trash-robot-final-assembly.webp"><img src="../assets/trash-robot-final-assembly.webp" alt="Fully assembled trash collection robot with its mobile base, single-pivot arm, and red gripper" width="2048" height="1536" loading="lazy"></a>
+          <a class="final-assembly-image" href="../assets/trash-robot-final-assembly.webp"><img src="../assets/trash-robot-final-assembly.webp" alt="Fully assembled trash collection robot with its mobile base, single-pivot arm, and red gripper" width="2048" height="1536" loading="lazy"></a>
           <figcaption><strong>Fully assembled robot</strong></figcaption>
         </figure>
         <figure>
@@ -276,6 +298,19 @@
             <source src="../assets/trash-robot-final-demo.mp4" type="video/mp4">
           </video>
           <figcaption><strong>Collection demo</strong><span>The robot picks up a water bottle, a bean bag, and a sheet of paper and deposits each into the bin.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section aria-labelledby="lessons-learned-title">
+      <h2 id="lessons-learned-title">Lessons Learned</h2>
+      <div class="design-layout">
+        <div class="prose">
+          <p><strong>Keep the mechanism simple.</strong> Once I broke the task down into positioning the base, lowering the gripper, and lifting it over the bin, I realized a single powered pivot could do the job. That gave me fewer joints to build, align, and troubleshoot.</p>
+          <p><strong>Iterate on physical parts.</strong> Small variations in 3D printing could keep parts that fit in CAD from fitting during assembly. I printed and assembled several versions, checked where the parts needed adjustment, and revised the design before printing again.</p>
+        </div>
+        <figure class="prototype-photo">
+          <a href="../assets/trash-robot-early-prototype-parts.webp"><img src="../assets/trash-robot-early-prototype-parts.webp" alt="Early 3D-printed gears, brackets, and gripper fingers laid out on a workbench" width="1536" height="2048" loading="lazy"></a>
+          <figcaption><strong>Parts from unsuccessful prototype iterations</strong></figcaption>
         </figure>
       </div>
     </section>
