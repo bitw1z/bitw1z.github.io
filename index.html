@@ -544,10 +544,12 @@
       letter-spacing: -0.03em;
     }
     .research-thread {
+      --thread-line-width: 3px;
+      --thread-inset: 25px;
       position: relative;
       margin-top: 42px;
-      border-left: 3px solid var(--blue);
-      padding-left: 25px;
+      border-left: var(--thread-line-width) solid var(--blue);
+      padding-left: var(--thread-inset);
     }
     .research-thread > .publication {
       position: relative;
@@ -557,9 +559,9 @@
     .research-thread > #subgoal-conditioning::before {
       content: "";
       position: absolute;
-      left: -32px;
-      top: 50%;
-      transform: translateY(-50%);
+      left: calc(0px - var(--thread-inset) - var(--thread-line-width) / 2);
+      top: 0;
+      transform: translate(-50%, -50%);
       width: 12px;
       height: 12px;
       border: 2px solid var(--blue);
@@ -567,8 +569,7 @@
       background: var(--paper);
     }
     @media (max-width: 720px) {
-      .research-thread { padding-left: 17px; }
-      .research-thread > #subgoal-conditioning::before { left: -24px; }
+      .research-thread { --thread-inset: 17px; }
     }
     .submission-note {
       font-size: 0.8em;
@@ -607,13 +608,15 @@
       .research-gallery { grid-template-columns: 1fr; }
     }
     .project-links { flex-wrap: wrap; gap: 12px 24px; }
+    .project-media { display: block; }
     .project-video {
       width: 100%;
-      aspect-ratio: 16 / 9;
+      min-height: 200px;
+      aspect-ratio: 1 / 1;
       overflow: hidden;
       border-radius: 6px;
       border: 1px solid var(--line);
-      margin-top: 20px;
+      margin-bottom: 12px;
       background: var(--soft);
     }
     .project-video iframe {
@@ -621,6 +624,10 @@
       width: 100%;
       height: 100%;
       border: 0;
+    }
+    @media (max-width: 720px) {
+      .project-media { max-width: 360px; }
+      .project-video { aspect-ratio: 16 / 9; }
     }
     .preview-task-label {
       display: block;
@@ -735,7 +742,7 @@
         </a>
         <div>
           <h3><a href="projects/uncertainty-aware-subgoal-conditioning.html">Uncertainty-Aware Reasoning for High-Level Subgoal Prediction</a></h3>
-          <p class="research-summary">Investigated limitations of high-level policies trained to predict a single subgoal, where prediction errors propagate to low-level execution and cause manipulation failures. Using ArticuBot's weighted displacement model to predict multiple subgoal candidates, I conditioned the low-level policy on the subgoal predicted by the highest-weight scene point rather than an averaged prediction, achieving <strong>72% success on SweepToDustpan</strong> in RLBench.</p>
+          <p class="research-summary">Investigated limitations of high-level policies trained to predict a single subgoal, where prediction errors propagate to low-level execution and cause manipulation failures. Using <a href="https://arxiv.org/abs/2503.03045">ArticuBot</a>'s weighted displacement model to predict multiple subgoal candidates, I conditioned the low-level policy on the subgoal predicted by the highest-weight scene point rather than an averaged prediction, achieving <strong>72% success on SweepToDustpan</strong> in No-STOP RLBench.</p>
           <div class="research-links"><a href="projects/uncertainty-aware-subgoal-conditioning.html">Project details</a></div>
         </div>
       </article>
@@ -812,33 +819,8 @@
         </div>
       </article>
 
-      <article class="project">
-        <div class="project-side">
-          <p class="project-type">Visual perception</p>
-          <span>Oct 2024 – Jan 2025</span>
-        </div>
-
-        <div>
-          <h3><a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Autonomous Vision-Guided Robotic Arm</a></h3>
-
-          <p>
-            Built a YOLO-based object detection pipeline using an
-            ESP32 camera and checkerboard calibration to support
-            mapping detected object centers into robot-workspace
-            coordinates.
-          </p>
-
-          <p>
-            Integrated perception, coordinate mapping, and motor
-            commands into an automated pick-and-place pipeline,
-            completing 90% of evaluated trials successfully.
-          </p>
-
-          <div class="research-links project-links">
-            <a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Blog post</a>
-            <a href="https://bitw1z.medium.com/">Development blog</a>
-            <a href="https://github.com/bitw1z/YOLO-Controlled-Robotic-Arm">Code</a>
-          </div>
+      <article class="project research-entry">
+        <div class="project-side project-media">
           <div class="project-video">
             <iframe
               src="https://www.youtube-nocookie.com/embed/zEXQ5RJERkk"
@@ -849,7 +831,33 @@
               allowfullscreen>
             </iframe>
           </div>
-          <p class="video-caption"><a href="https://www.youtube.com/watch?v=zEXQ5RJERkk">Watch the final demonstration on YouTube</a></p>
+          <p class="project-type">Robot system integration</p>
+          <span>Oct 2024 – Jan 2025</span>
+        </div>
+
+        <div>
+          <h3><a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Autonomous Vision-Guided Robotic Arm</a></h3>
+
+          <p>
+            I built an end-to-end pick-and-place system for a custom 3-DoF robotic arm.
+            I detected objects with YOLO on an ESP32 camera feed and used
+            checkerboard calibration to map detected object centers from image
+            pixels to coordinates in the robot's workspace.
+          </p>
+
+          <p>
+            I computed joint angles with inverse kinematics, verified the
+            resulting end-effector positions with forward kinematics, and sent
+            the joint commands to an Arduino to drive the motors. The system
+            achieved a <strong>90% success rate</strong> in pick-and-place trials.
+          </p>
+
+          <div class="research-links project-links">
+            <a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Blog post</a>
+            <a href="https://bitw1z.medium.com/">Development blog</a>
+            <a href="https://github.com/bitw1z/YOLO-Controlled-Robotic-Arm">Code</a>
+            <a href="https://www.youtube.com/watch?v=zEXQ5RJERkk">Watch on YouTube</a>
+          </div>
         </div>
       </article>
     </section>
@@ -904,6 +912,11 @@
     </div>
   </footer>
   <script>
+    document.querySelectorAll('.uncertainty-video').forEach(video => {
+      video.defaultPlaybackRate = 2;
+      video.playbackRate = 2;
+    });
+
     (() => {
       const video = document.getElementById('no-stop-video');
       const label = document.getElementById('no-stop-task-label');
