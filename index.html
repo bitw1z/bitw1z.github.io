@@ -529,7 +529,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .uncertainty-video { visibility: hidden; }
-      .uncertainty-preview { background-image: url("assets/subgoal-candidates-top64-poster.jpg"); }
+      .uncertainty-preview { background-image: url("assets/subgoal-candidates-4500-preview-3x.jpg"); }
     }
     .publication-wordmark {
       display: grid;
@@ -748,9 +748,9 @@
 
       <article class="publication research-entry" id="subgoal-conditioning" style="margin-top: 40px;">
         <a class="research-preview uncertainty-preview" href="projects/uncertainty-aware-subgoal-conditioning.html" aria-label="Read about uncertainty-aware subgoal conditioning">
-          <video class="uncertainty-video" autoplay loop muted playsinline preload="metadata" poster="assets/subgoal-candidates-top64-poster.jpg" aria-label="Top-64 weighted subgoal candidates" width="1920" height="1080">
-            <source src="assets/subgoal-candidates-top64.mp4" type="video/mp4">
-            <img src="assets/subgoal-candidates-top64-poster.jpg" alt="Top-64 subgoal candidate visualization">
+          <video class="uncertainty-video" autoplay loop muted playsinline preload="metadata" poster="assets/subgoal-candidates-4500-preview-3x.jpg" aria-label="4,500 weighted subgoal candidates" width="432" height="432">
+            <source src="assets/subgoal-candidates-4500-preview-3x.mp4" type="video/mp4">
+            <img src="assets/subgoal-candidates-4500-preview-3x.jpg" alt="Visualization of 4,500 subgoal candidates around the robot gripper">
           </video>
         </a>
         <div>
@@ -806,7 +806,7 @@
         </div>
         <div class="research-preview xarm7-preview">
           <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/xarm7-parry-preview.jpg" aria-label="Physical xArm7 parry demonstration" width="200" height="200">
-            <source src="assets/xarm7-parry-preview.mp4" type="video/mp4">
+            <source src="assets/xarm7-parry-preview.mp4?v=3x" type="video/mp4">
             <img src="assets/xarm7-parry-preview.jpg" alt="xArm7 with illuminated rods during a parry demonstration">
           </video>
         </div>
@@ -921,11 +921,6 @@
     </div>
   </footer>
   <script>
-    document.querySelectorAll('.uncertainty-video').forEach(video => {
-      video.defaultPlaybackRate = 2;
-      video.playbackRate = 2;
-    });
-
     (() => {
       const video = document.getElementById('no-stop-video');
       const label = document.getElementById('no-stop-task-label');
