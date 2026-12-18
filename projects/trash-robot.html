@@ -83,7 +83,8 @@
 
     .prototype-photo { max-width:360px; }
     .prototype-photo img { display:block; width:100%; height:auto; border-radius:6px; }
-    .initial-gripper-photo { max-width:225px; }
+    .arm-pivot-photo img { aspect-ratio:48/55; object-fit:cover; object-position:center bottom; }
+    .prototype-iterations-photo img { aspect-ratio:96/103; object-fit:cover; object-position:center 44%; }
     .final-gripper-photo a {
       display:block;
       position:relative;
@@ -98,13 +99,15 @@
       width:116.36%;
       transform:translate(-1.3%,-13.67%);
     }
-    .gripper-test-section { margin-top:28px; }
-    .gripper-test-section h3 { font-size:20px; margin:0 0 12px; }
     .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,216px)); gap:20px; }
     .gripper-tests video { width:100%; aspect-ratio:9/16; object-fit:contain; background:var(--soft); }
     @media(min-width:821px) {
       .design-layout > .prototype-photo { width:100%; justify-self:end; }
       .design-layout > .gripper-tests { width:100%; justify-content:end; }
+      .design-layout-compact {
+        grid-template-columns:minmax(0,1fr) minmax(240px,30%);
+        gap:24px;
+      }
     }
     @media(max-width:480px) { .gripper-tests { gap:12px; } }
     .cad-title { font-size:18px; margin:26px 0 12px; }
@@ -207,43 +210,30 @@
     </section>
 
     <section aria-labelledby="gripper-prototype-title">
-      <h2 id="gripper-prototype-title">Gripper-first prototyping</h2>
+      <h2 id="gripper-prototype-title">Gripper prototyping and initial tests</h2>
       <div class="design-layout">
         <div class="prose">
-          <p>I modeled the gripper in <strong>Onshape</strong>, then 3D-printed and assembled the fingers and geared linkage to build the first physical prototype.</p>
+          <p>I modeled the gripper in <strong>Onshape</strong>, then 3D-printed and assembled the fingers and geared linkage. Before mounting the gripper on the arm, I tested it on its own to see whether the same finger geometry could hold both a rigid water bottle and a soft bean bag. The prototype held both objects once they were positioned between the fingers. That gave me a starting point for the next challenge: picking the objects up from the floor.</p>
         </div>
-        <figure class="prototype-photo initial-gripper-photo">
-          <a href="../assets/trash-robot-printed-gripper.webp"><img src="../assets/trash-robot-printed-gripper.webp" alt="Red 3D-printed gripper fingers and geared linkage designed in Onshape" loading="lazy"></a>
-          <figcaption><strong>3D-printed gripper prototype</strong></figcaption>
-        </figure>
-      </div>
-      <div class="gripper-test-section" aria-labelledby="gripper-tests-title">
-        <h3 id="gripper-tests-title">Initial Gripper Tests</h3>
-        <div class="design-layout">
-          <div class="prose">
-            <p>I tested the gripper on its own before mounting it on the arm. This let me check whether the finger geometry and geared linkage could hold objects with different shapes and stiffnesses without depending on the arm’s motion.</p>
-            <p>The prototype held both the plastic water bottle and the bean bag once positioned between the fingers.</p>
-          </div>
-          <div class="gripper-tests">
-            <figure>
-              <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-bottle-grasp-poster.jpg" aria-label="Initial water bottle grasp test">
-                <source src="../assets/trash-robot-bottle-grasp.mp4" type="video/mp4">
-              </video>
-              <figcaption><strong>Water bottle grasp</strong></figcaption>
-            </figure>
-            <figure>
-              <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-beanbag-grasp-poster.jpg" aria-label="Initial bean bag grasp test">
-                <source src="../assets/trash-robot-beanbag-grasp.mp4" type="video/mp4">
-              </video>
-              <figcaption><strong>Bean bag grasp</strong></figcaption>
-            </figure>
-          </div>
+        <div class="gripper-tests">
+          <figure>
+            <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-bottle-grasp-poster.jpg" aria-label="Initial water bottle grasp test">
+              <source src="../assets/trash-robot-bottle-grasp.mp4" type="video/mp4">
+            </video>
+            <figcaption><strong>Water bottle grasp</strong></figcaption>
+          </figure>
+          <figure>
+            <video controls muted playsinline preload="metadata" poster="../assets/trash-robot-beanbag-grasp-poster.jpg" aria-label="Initial bean bag grasp test">
+              <source src="../assets/trash-robot-beanbag-grasp.mp4" type="video/mp4">
+            </video>
+            <figcaption><strong>Bean bag grasp</strong></figcaption>
+          </figure>
         </div>
       </div>
     </section>
     <section aria-labelledby="gripper-refinement-title">
       <h2 id="gripper-refinement-title">Refining the gripper</h2>
-      <div class="design-layout">
+      <div class="design-layout design-layout-compact">
         <div class="prose">
           <p>The first prototype could hold the water bottle and bean bag, but its opening was too narrow to get around them reliably when they were resting on the floor. I widened the opening so the fingers could approach and close around both objects.</p>
           <p>The original fingertips also could not get under a flat sheet of paper. I tapered the tips to a sharper edge so they could slide under the paper and pinch it.</p>
@@ -260,12 +250,12 @@
     </section>
     <section aria-labelledby="arm-design-title">
       <h2 id="arm-design-title">From a two-joint arm to a single pivot</h2>
-      <div class="design-layout">
+      <div class="design-layout design-layout-compact">
         <div class="prose">
           <p>My initial arm concept had two degrees of freedom. In a design discussion, Tim, a senior mechanical engineer, encouraged me to keep the mechanism as simple as the task allowed. I reconsidered what the arm itself needed to do. The mobile base could position the robot, and the arm only needed to lower the gripper to the floor and lift it above the bin.</p>
           <p>I redesigned the arm with one degree of freedom and a single powered pivot. I used a <strong>1:5 gear ratio</strong> from the motor pinion to the driven gear to give the pivot enough torque to lift the bean bag, the heaviest object in the task, from the floor to the bin.</p>
         </div>
-        <figure class="prototype-photo">
+        <figure class="prototype-photo arm-pivot-photo">
           <a href="../assets/trash-robot-arm-pivot.webp"><img src="../assets/trash-robot-arm-pivot.webp" alt="Built arm pivot showing the motor pinion, large driven gear, and arm mount on the chassis" width="1536" height="2048" loading="lazy"></a>
           <figcaption><strong>Built arm pivot and gear drive</strong></figcaption>
         </figure>
@@ -306,12 +296,12 @@
     </section>
     <section aria-labelledby="lessons-learned-title">
       <h2 id="lessons-learned-title">Lessons Learned</h2>
-      <div class="design-layout">
+      <div class="design-layout design-layout-compact">
         <div class="prose">
-          <p><strong>Keep the mechanism simple.</strong> Once I broke the task down into positioning the base, lowering the gripper, and lifting it over the bin, I realized a single powered pivot could do the job. That gave me fewer joints to build, align, and troubleshoot.</p>
-          <p><strong>Iterate on physical parts.</strong> Small variations in 3D printing could keep parts that fit in CAD from fitting during assembly. I printed and assembled several versions, checked where the parts needed adjustment, and revised the design before printing again.</p>
+          <p><strong>Keep the mechanism simple.</strong> The mobile base could position the robot, and the arm only needed to move the gripper from the floor to above the bin. Checking those motions against the task showed me that one powered pivot was enough. Dropping the second joint meant one fewer joint to drive, align, and troubleshoot.</p>
+          <p><strong>Iterate on physical parts.</strong> A fit in CAD is only a starting point. Small print variations can change the clearance at a shaft or mounting hole enough to affect assembly. I printed and assembled several versions, checked where parts needed adjustment, and revised the CAD before printing again. Grasp tests also exposed problems I could only see with real objects, which led me to widen the opening and taper the fingertips for paper.</p>
         </div>
-        <figure class="prototype-photo">
+        <figure class="prototype-photo prototype-iterations-photo">
           <a href="../assets/trash-robot-early-prototype-parts.webp"><img src="../assets/trash-robot-early-prototype-parts.webp" alt="Early 3D-printed gears, brackets, and gripper fingers laid out on a workbench" width="1536" height="2048" loading="lazy"></a>
           <figcaption><strong>Parts from unsuccessful prototype iterations</strong></figcaption>
         </figure>
