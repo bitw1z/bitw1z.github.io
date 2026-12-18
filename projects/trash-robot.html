@@ -125,15 +125,16 @@
       width:116.36%;
       transform:translate(-1.3%,-13.67%);
     }
-    .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,216px)); gap:20px; }
+    .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,196px)); gap:16px; }
     .gripper-tests video { width:100%; aspect-ratio:9/16; object-fit:contain; background:var(--soft); }
     @media(min-width:821px) {
       .design-layout > .prototype-photo { width:100%; justify-self:end; }
-      .design-layout > .gripper-tests { width:100%; justify-content:end; }
+      .gripper-test-layout { gap:24px; }
       .design-layout-compact {
         grid-template-columns:minmax(0,1fr) minmax(240px,30%);
         gap:24px;
       }
+      .arm-design-layout { grid-template-columns:minmax(0,1fr) minmax(0,236px); }
     }
     @media(max-width:480px) { .gripper-tests { gap:12px; } }
     .cad-title { font-size:18px; margin:26px 0 12px; }
@@ -236,7 +237,7 @@
 
     <section aria-labelledby="gripper-prototype-title">
       <h2 id="gripper-prototype-title">Gripper prototyping and initial tests</h2>
-      <div class="design-layout">
+      <div class="design-layout gripper-test-layout">
         <div class="prose">
           <p>I treated grasping and lifting as separate design problems, starting with the gripper. I modeled it in <strong>Onshape</strong> and 3D-printed the fingers and geared linkage. Before mounting it on the arm, I tested the assembled gripper on its own to see whether the same finger geometry could securely hold objects with different shapes and stiffnesses. It held both a rigid water bottle and a soft bean bag when I placed them between the fingers. With that confirmed, I could focus the arm design on lowering the gripper to the floor and lifting it above the bin.</p>
         </div>
@@ -285,7 +286,7 @@
     </section>
     <section aria-labelledby="arm-design-title">
       <h2 id="arm-design-title">From a two-joint arm to a single pivot</h2>
-      <div class="design-layout design-layout-compact">
+      <div class="design-layout design-layout-compact arm-design-layout">
         <div class="prose">
           <p>My initial arm concept had two degrees of freedom. In a design discussion, Tim, a senior mechanical engineer, encouraged me to keep the mechanism as simple as the task allowed. I reconsidered what the arm itself needed to do. The mobile base could position the robot, and the arm only needed to lower the gripper to the floor and lift it above the bin.</p>
           <p>I redesigned the arm with one degree of freedom and a single powered pivot. I used a <strong>1:5 gear ratio</strong> from the motor pinion to the driven gear to give the pivot enough torque to lift the bean bag, the heaviest object in the task, from the floor to the bin.</p>
@@ -319,7 +320,10 @@
       <div class="final-robot-media">
         <figure>
           <a class="final-assembly-image" href="../assets/trash-robot-final-assembly.webp"><img src="../assets/trash-robot-final-assembly.webp" alt="Fully assembled trash collection robot with its mobile base, single-pivot arm, and red gripper" width="2048" height="1536" loading="lazy"></a>
-          <figcaption><strong>Fully assembled robot</strong></figcaption>
+          <figcaption>
+            <strong>Fully assembled robot</strong>
+            <span>The mobile chassis carries the 3D-printed gripper and single-pivot arm, with the gear drive, pivot bushings, motor mounts, and fasteners in place.</span>
+          </figcaption>
         </figure>
         <figure>
           <video controls playsinline preload="metadata" poster="../assets/trash-robot-final-demo-poster.jpg" aria-label="Final robot demonstration collecting a water bottle, bean bag, and sheet of paper">
