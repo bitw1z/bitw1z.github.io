@@ -95,7 +95,13 @@
     .gripper-comparison figure {
       display:grid;
       grid-template-rows:subgrid;
-      grid-row:1 / span 2;
+      grid-row:1 / span 3;
+    }
+    .gripper-comparison figcaption {
+      display:grid;
+      grid-template-rows:subgrid;
+      grid-row:2 / span 2;
+      row-gap:4px;
     }
     .gripper-before { grid-column:1; }
     .gripper-after { grid-column:3; }
@@ -247,6 +253,7 @@
       <div class="design-layout gripper-test-layout">
         <div class="prose">
           <p>I treated grasping and lifting as separate design problems, starting with the gripper. I modeled it in <strong>Onshape</strong> and 3D-printed the fingers and geared linkage. Before mounting it on the arm, I tested the assembled gripper on its own to see whether the same finger geometry could securely hold objects with different shapes and stiffnesses. It held both a rigid water bottle and a soft bean bag when I placed them between the fingers. With that confirmed, I could focus the arm design on lowering the gripper to the floor and lifting it above the bin.</p>
+          <p>I used a <strong>1:2 gear ratio</strong> from the motor pinion to the driven gear to increase the torque available to close the fingers around an object.</p>
         </div>
         <div class="gripper-tests">
           <figure>
@@ -270,12 +277,14 @@
         <div class="prose">
           <p>The first prototype could hold the water bottle and bean bag, but its opening was too narrow to get around them reliably when they were resting on the floor. I widened the opening so the fingers could approach and close around both objects.</p>
           <p>The original fingertips also could not get under a flat sheet of paper. I tapered the tips to a sharper edge so they could slide under the paper and pinch it.</p>
-          <p>I used a <strong>1:2 gear ratio</strong> from the motor pinion to the driven gear to increase the torque available to close the fingers around an object.</p>
         </div>
         <div class="gripper-comparison">
           <figure class="gripper-before">
             <a class="gripper-comparison-photo" href="../assets/trash-robot-initial-gripper.webp" aria-label="View the complete photo of the initial gripper"><img src="../assets/trash-robot-initial-gripper.webp" alt="Initial gripper with a narrower opening and blunt fingertips" width="1536" height="2048" loading="lazy"></a>
-            <figcaption><strong>Initial gripper</strong><span>Narrower opening and blunt tips</span></figcaption>
+            <figcaption>
+              <div class="cad-label"><strong>Initial gripper</strong></div>
+              <span>Narrower opening and blunt tips</span>
+            </figcaption>
           </figure>
           <span class="gripper-comparison-arrow" aria-hidden="true">→</span>
           <figure class="gripper-after">
