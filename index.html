@@ -608,6 +608,10 @@
       .research-gallery { grid-template-columns: 1fr; }
     }
     .project-links { flex-wrap: wrap; gap: 12px 24px; }
+    .project-heading { grid-column: 1 / -1; }
+    .project-heading h3 { margin: 0 0 8px; }
+    .project-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+    .project-meta .project-type { margin: 0; }
     .project-media { display: block; }
     .project-video {
       width: 100%;
@@ -807,20 +811,44 @@
         </div>
       </article>
 
-      <article class="project" id="trash-robot">
-        <div class="project-side">
-          <p class="project-type">Mechanical design</p>
-          <span>Aug – Dec 2026</span>
-        </div>
-        <div>
+      <article class="project research-entry" id="trash-robot">
+        <div class="project-heading">
           <h3><a href="projects/trash-robot.html">Trash Collection Robot: Mechanical Design and Fabrication</a></h3>
-          <p>Designed and fabricated a robotic arm and gripper using CAD and 3D printing to pick up and place three types of waste—paper, a bean bag, and a plastic water bottle—into a bin.</p>
-          <div class="research-links"><a href="projects/trash-robot.html">Project details</a></div>
+          <div class="project-side project-meta">
+            <p class="project-type">Robotic arm &amp; gripper design</p>
+            <span>Aug – Dec 2026</span>
+          </div>
+        </div>
+        <a class="research-preview" href="projects/trash-robot.html" aria-label="View the Trash Collection Robot project">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/trash-robot-demo-preview.jpg" aria-label="Robotic arm picking up a water bottle and dropping it into a bin" width="200" height="200">
+            <source src="assets/trash-robot-demo-preview.mp4" type="video/mp4">
+            <img src="assets/trash-robot-demo-preview.jpg" alt="Robotic gripper lifting a water bottle">
+          </video>
+        </a>
+        <div>
+          <p>
+            Designed and fabricated a robotic arm and gripper using CAD and 3D printing to pick up
+            paper, a bean bag, and a plastic water bottle and place them in a bin.
+            I used the arm’s Jacobian transpose to map the
+            payload force to joint torques, then used those estimates to evaluate motor and gear ratio
+            options for lifting the load.
+          </p>
+          <div class="research-links">
+            <a href="projects/trash-robot.html">Project details</a>
+            <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc">Onshape gripper design</a>
+          </div>
         </div>
       </article>
 
       <article class="project research-entry">
-        <div class="project-side project-media">
+        <div class="project-heading">
+          <h3><a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Autonomous Vision-Guided 3-DoF Robotic Arm</a></h3>
+          <div class="project-side project-meta">
+            <p class="project-type">Visual perception</p>
+            <span>Oct 2024 – Jan 2025</span>
+          </div>
+        </div>
+        <div class="project-media">
           <div class="project-video">
             <iframe
               src="https://www.youtube-nocookie.com/embed/zEXQ5RJERkk"
@@ -831,13 +859,8 @@
               allowfullscreen>
             </iframe>
           </div>
-          <p class="project-type">Robot system integration</p>
-          <span>Oct 2024 – Jan 2025</span>
         </div>
-
         <div>
-          <h3><a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Autonomous Vision-Guided Robotic Arm</a></h3>
-
           <p>
             I built an end-to-end pick-and-place system for a custom 3-DoF robotic arm.
             I detected objects with YOLO on an ESP32 camera feed and used
@@ -856,7 +879,7 @@
             <a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Blog post</a>
             <a href="https://bitw1z.medium.com/">Development blog</a>
             <a href="https://github.com/bitw1z/YOLO-Controlled-Robotic-Arm">Code</a>
-            <a href="https://www.youtube.com/watch?v=zEXQ5RJERkk">Watch on YouTube</a>
+            <a href="https://www.youtube.com/watch?v=zEXQ5RJERkk">Watch the final demo on YouTube</a>
           </div>
         </div>
       </article>
