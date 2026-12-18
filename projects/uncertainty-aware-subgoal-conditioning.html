@@ -136,7 +136,7 @@
 
     <section aria-labelledby="result-title">
       <h2 id="result-title">Results and interpretation</h2>
-      <div class="result"><p>The hierarchical policy achieved <strong>72% success on SweepToDustpan</strong> in RLBench using weighted subgoal predictions and conditioning on the subgoal predicted by the highest-weight scene point.</p></div>
+      <div class="result"><p>The hierarchical policy achieved <strong>72% success on SweepToDustpan</strong> in No-STOP RLBench using weighted subgoal predictions and conditioning on the subgoal predicted by the highest-weight scene point.</p></div>
       <p class="prose" style="margin-top:20px">These results suggest that preserving multiple weighted subgoal hypotheses may help handle ambiguous observations, where several next subgoals are plausible. My interpretation is that retaining these alternatives before selecting one may provide more robust high-level guidance than collapsing competing predictions into a single averaged pose. Although only one subgoal is ultimately passed to the low-level policy, the high-level prediction retains multiple candidates until selection.</p>
       <p class="prose" style="margin-top:20px">My work focused on implementing the weighted subgoal conditioning, connecting the subgoal predicted by the highest-weight scene point to the low-level policy, and evaluating the resulting hierarchical system. The weighted displacement model builds on ArticuBot.</p>
     </section>
