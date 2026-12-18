@@ -85,17 +85,43 @@
     .prototype-photo img { display:block; width:100%; height:auto; border-radius:6px; }
     .arm-pivot-photo img { aspect-ratio:48/55; object-fit:cover; object-position:center bottom; }
     .prototype-iterations-photo img { aspect-ratio:96/103; object-fit:cover; object-position:center 44%; }
-    .final-gripper-photo a {
+    .gripper-refinement { padding-bottom:20px; }
+    .gripper-refinement + section { padding-top:24px; }
+    .gripper-comparison {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      column-gap:10px;
+    }
+    .gripper-comparison figure {
+      display:grid;
+      grid-template-rows:subgrid;
+      grid-row:1 / span 2;
+    }
+    .gripper-before { grid-column:1; }
+    .gripper-after { grid-column:3; }
+    .gripper-comparison-arrow {
+      grid-area:1 / 2;
+      align-self:center;
+      color:var(--muted);
+      font-size:24px;
+      line-height:1;
+    }
+    .gripper-comparison-photo {
       display:block;
       position:relative;
-      aspect-ratio:1320/1310;
+      aspect-ratio:1;
       overflow:hidden;
       border-radius:6px;
     }
-    .final-gripper-photo img {
+    .gripper-comparison-photo img {
       position:absolute;
       top:0;
       left:0;
+      width:108.94%;
+      height:auto;
+      transform:translate(-2.47%,-18.55%);
+    }
+    .gripper-after .gripper-comparison-photo img {
       width:116.36%;
       transform:translate(-1.3%,-13.67%);
     }
@@ -120,15 +146,14 @@
     @media(max-width:620px) { .cad-gallery { grid-template-columns:1fr; } }
     .final-robot-media {
       display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
+      grid-template-columns:minmax(0,4fr) minmax(0,3fr);
       align-items:start;
       gap:24px;
     }
+    .final-assembly-image { display:block; }
     .final-robot-media img { display:block; width:100%; height:auto; border-radius:6px; }
     .final-robot-media video { aspect-ratio:1/1; }
-    @media(min-width:721px) {
-      .final-assembly-image { display:grid; align-items:center; aspect-ratio:1/1; }
-    }
+    .final-robot-media figcaption { margin-top:8px; }
     @media(max-width:720px) { .final-robot-media { grid-template-columns:1fr; } }
   </style>
 </head><body>
@@ -213,7 +238,7 @@
       <h2 id="gripper-prototype-title">Gripper prototyping and initial tests</h2>
       <div class="design-layout">
         <div class="prose">
-          <p>I modeled the gripper in <strong>Onshape</strong>, then 3D-printed and assembled the fingers and geared linkage. Before mounting the gripper on the arm, I tested it on its own to see whether the same finger geometry could hold both a rigid water bottle and a soft bean bag. The prototype held both objects once they were positioned between the fingers. That gave me a starting point for the next challenge: picking the objects up from the floor.</p>
+          <p>I treated grasping and lifting as separate design problems, starting with the gripper. I modeled it in <strong>Onshape</strong> and 3D-printed the fingers and geared linkage. Before mounting it on the arm, I tested the assembled gripper on its own to see whether the same finger geometry could securely hold objects with different shapes and stiffnesses. It held both a rigid water bottle and a soft bean bag when I placed them between the fingers. With that confirmed, I could focus the arm design on lowering the gripper to the floor and lifting it above the bin.</p>
         </div>
         <div class="gripper-tests">
           <figure>
@@ -231,21 +256,31 @@
         </div>
       </div>
     </section>
-    <section aria-labelledby="gripper-refinement-title">
+    <section class="gripper-refinement" aria-labelledby="gripper-refinement-title">
       <h2 id="gripper-refinement-title">Refining the gripper</h2>
-      <div class="design-layout design-layout-compact">
+      <div class="design-layout">
         <div class="prose">
           <p>The first prototype could hold the water bottle and bean bag, but its opening was too narrow to get around them reliably when they were resting on the floor. I widened the opening so the fingers could approach and close around both objects.</p>
           <p>The original fingertips also could not get under a flat sheet of paper. I tapered the tips to a sharper edge so they could slide under the paper and pinch it.</p>
           <p>I used a <strong>1:2 gear ratio</strong> from the motor pinion to the driven gear to increase the torque available to close the fingers around an object.</p>
         </div>
-        <figure class="prototype-photo final-gripper-photo">
-          <a href="../assets/trash-robot-final-gripper.webp" aria-label="View the complete photo of the final gripper"><img src="../assets/trash-robot-final-gripper.webp" alt="Final red 3D-printed gripper with a wider opening and tapered fingertips" width="1536" height="2048" loading="lazy"></a>
-          <figcaption class="cad-label">
-            <strong>Final gripper</strong>
-            <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc" aria-label="View the final gripper in Onshape">View in Onshape</a>
-          </figcaption>
-        </figure>
+        <div class="gripper-comparison">
+          <figure class="gripper-before">
+            <a class="gripper-comparison-photo" href="../assets/trash-robot-initial-gripper.webp" aria-label="View the complete photo of the initial gripper"><img src="../assets/trash-robot-initial-gripper.webp" alt="Initial gripper with a narrower opening and blunt fingertips" width="1536" height="2048" loading="lazy"></a>
+            <figcaption><strong>Initial gripper</strong><span>Narrower opening and blunt tips</span></figcaption>
+          </figure>
+          <span class="gripper-comparison-arrow" aria-hidden="true">→</span>
+          <figure class="gripper-after">
+            <a class="gripper-comparison-photo" href="../assets/trash-robot-final-gripper.webp" aria-label="View the complete photo of the final gripper"><img src="../assets/trash-robot-final-gripper.webp" alt="Final gripper with a wider opening and tapered fingertips" width="1536" height="2048" loading="lazy"></a>
+            <figcaption>
+              <div class="cad-label">
+                <strong>Final gripper</strong>
+                <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc" aria-label="View the final gripper in Onshape">View in Onshape</a>
+              </div>
+              <span>Wider opening and tapered tips</span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
     </section>
     <section aria-labelledby="arm-design-title">
