@@ -10,7 +10,7 @@
   <style>
     :root { --ink:#202a35; --muted:#5c6876; --blue:#235a9d; --line:#dce3e9; --paper:#fbfcfd; --soft:#eef3f8; --font:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
     * { box-sizing:border-box; }
-    html { scroll-behavior:smooth; scroll-padding-top:100px; }
+    html { zoom:0.9; scroll-behavior:smooth; scroll-padding-top:100px; }
     body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.75 var(--font); }
     a { color:var(--blue); text-decoration:none; }
     a:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -59,8 +59,15 @@
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
   
     .project-meta { color:var(--muted); font-size:15px; margin:18px 0 0; }
-    .sketches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin:25px 0 8px; }
-    .sketches img { display:block; width:100%; height:500px; object-fit:contain; border-radius:6px; background:#fff; border:1px solid var(--line); }
+    .concept-layout {
+      display:grid;
+      grid-template-columns:minmax(0,43fr) minmax(0,57fr);
+      align-items:start;
+      gap:32px;
+    }
+    .concept-layout .prose p:last-child { margin-bottom:0; }
+    .sketches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .sketches img { display:block; width:100%; height:auto; border-radius:6px; }
     .sketches a { display:block; }
     .table-wrap { overflow-x:auto; margin:22px 0; }
     table { width:100%; border-collapse:collapse; font-size:16px; text-align:left; }
@@ -70,8 +77,10 @@
     .note { font-size:15px; color:var(--muted); }
     details { margin-top:25px; border:1px solid var(--line); border-radius:6px; padding:15px 18px; }
     summary { cursor:pointer; font-weight:500; color:var(--blue); }
+    details .note { margin:12px 0 0; }
     details img { width:100%; height:auto; display:block; max-width:760px; margin:20px auto 0; }
-    @media(max-width:720px) { .sketches { grid-template-columns:1fr; } .sketches img { height:auto; max-height:650px; } }
+    @media(max-width:820px) { .concept-layout { grid-template-columns:1fr; gap:20px; } }
+    @media(max-width:480px) { .sketches { grid-template-columns:1fr; } }
 
     .prototype-photo { margin:25px 0; max-width:620px; }
     .prototype-photo img { display:block; width:100%; height:auto; max-height:580px; object-fit:contain; border-radius:6px; background:var(--soft); border:1px solid var(--line); }
@@ -111,34 +120,35 @@
 
     <section aria-labelledby="concept-title">
       <h2 id="concept-title">Initial arm and gripper concepts</h2>
-      <div class="prose">
-        <p>My initial concept used an articulated arm mounted on the mobile base and a servo-driven gripper. The intended sequence was to grasp the object, lift and transport it, then open the gripper above the bin.</p>
-        <p>The proposed gripper combined narrow contact regions for paper with curved finger surfaces for the bottle. I considered roughened or rubber contact surfaces to improve grip. A geared linkage would coordinate the opening and closing of the fingers.</p>
-        <p>I also sketched the arm assembly and possible servo mounting arrangements to begin working through how the joints and gripper could be integrated.</p>
-      </div>
-      <div class="sketches">
-        <figure>
-          <a href="../assets/trash-robot-concept.webp"><img src="../assets/trash-robot-concept.webp" alt="Initial grasp, lift, and drop sequence with a geared gripper concept" loading="lazy"></a>
-          <figcaption><strong>Manipulation sequence and gripper concept</strong><span>My initial proposal for grasping, lifting, and dropping waste, with different finger contact regions for paper and the bottle. Select the sketch to view it at full size.</span></figcaption>
-        </figure>
-        <figure>
-          <a href="../assets/trash-robot-arm-layout.webp"><img src="../assets/trash-robot-arm-layout.webp" alt="Initial arm structure and servo mounting sketches" loading="lazy"></a>
-          <figcaption><strong>Arm structure and actuator layout</strong><span>Early sketches exploring the arm assembly, joint actuation, and gripper servo placement.</span></figcaption>
-        </figure>
+      <div class="concept-layout">
+        <div class="prose">
+          <p>My initial concept used an articulated arm mounted on the mobile base and a servo-driven gripper. The intended sequence was to grasp the object, lift and transport it, then open the gripper above the bin.</p>
+          <p>The proposed gripper combined narrow contact regions for paper with curved finger surfaces for the bottle. I considered roughened or rubber contact surfaces to improve grip. A geared linkage would coordinate the opening and closing of the fingers.</p>
+          <p>I also sketched the arm assembly and possible servo mounting arrangements to begin working through how the joints and gripper could be integrated.</p>
+        </div>
+        <div class="sketches">
+          <figure>
+            <a href="../assets/trash-robot-concept.webp"><img src="../assets/trash-robot-concept.webp" alt="Initial grasp, lift, and drop sequence with a geared gripper concept" loading="lazy"></a>
+            <figcaption><strong>Manipulation sequence and gripper concept</strong><span>My initial proposal for grasping, lifting, and dropping waste, with different finger contact regions for paper and the bottle. Select the sketch to view it at full size.</span></figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/trash-robot-arm-layout.webp"><img src="../assets/trash-robot-arm-layout.webp" alt="Initial arm structure and servo mounting sketches" loading="lazy"></a>
+            <figcaption><strong>Arm structure and actuator layout</strong><span>Early sketches exploring the arm assembly, joint actuation, and gripper servo placement.</span></figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section aria-labelledby="torque-title">
       <h2 id="torque-title">From a concept to actuator requirements</h2>
       <div class="prose">
-        <p>Before selecting motors and gear ratios, I estimated the joint torques needed to support the payload. For this initial calculation, I modeled a planar two-link arm with approximately 0.30 m links and a 0.45 kg payload.</p>
-        <p>I used the Jacobian-transpose relation to map the downward payload force into joint torques. With both links extended horizontally, the payload produces the largest gravitational moment arms in this model.</p>
+        <p>To guide motor and gear ratio selection, I modeled the arm as a planar two-link mechanism with links of approximately 0.30 m each and a 0.45 kg payload. I used the Jacobian transpose to map the downward payload force to joint torques, evaluating the arm with both links extended horizontally, where the payload’s moment arms are largest.</p>
         <div class="equation"><var>τ</var> = <var>J</var><sup>T</sup><var>F</var></div>
-        <p>The payload weight is approximately 4.41 N. Its moment arms are 0.60 m about the first joint and 0.30 m about the second joint, giving the following torque magnitudes:</p>
+        <p>The payload weight is approximately 4.41 N, with moment arms of 0.60 m about the first joint and 0.30 m about the second. I chose a preliminary <strong>factor of safety of 3</strong> to allow for loads outside the simplified payload model. I multiplied each payload-only torque by 3 to obtain the initial design torque targets below.</p>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">Joint</th><th scope="col">Payload-only torque</th><th scope="col">Initial target with 3× margin</th></tr></thead>
+          <thead><tr><th scope="col">Joint</th><th scope="col">Payload-only torque</th><th scope="col">Initial design torque (3 × payload-only torque)</th></tr></thead>
           <tbody>
             <tr><th scope="row">Joint 1</th><td>≈ 2.65 N·m</td><td>≈ 7.95 N·m</td></tr>
             <tr><th scope="row">Joint 2</th><td>≈ 1.32 N·m</td><td>≈ 3.97 N·m</td></tr>
@@ -147,10 +157,11 @@
       </div>
       <div class="prose">
         <p>These estimates gave me a starting point for comparing motors and deciding how much gear reduction might be needed at each joint.</p>
-        <p class="note">This was a preliminary payload-only estimate. The link, motor, and gripper masses were not explicitly included, and the calculation did not model friction or dynamic loads. I used a factor of three as an initial sizing margin. Values above are rounded after applying the margin.</p>
+        <p class="note">The payload-only calculation excludes the link, motor, and gripper masses, as well as friction and dynamic loads. I applied the factor of safety before rounding the design torque values.</p>
       </div>
       <details>
-        <summary>View my original torque calculation</summary>
+        <summary>View original torque sizing notes</summary>
+        <p class="note">The table reports torque magnitudes, with rounding applied after multiplying by the safety factor.</p>
         <img src="../assets/trash-robot-torque-notes.webp" alt="Handwritten Jacobian-based payload torque estimate and initial factor-of-three sizing margin" loading="lazy">
       </details>
     </section>
