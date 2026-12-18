@@ -610,8 +610,18 @@
     .project-links { flex-wrap: wrap; gap: 12px 24px; }
     .project-heading { grid-column: 1 / -1; }
     .project-heading h3 { margin: 0 0 8px; }
-    .project-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+    .project-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
     .project-meta .project-type { margin: 0; }
+    .project-meta .project-date { white-space: nowrap; }
+    @media (min-width: 721px) {
+      #trash-robot > .research-preview { align-self: end; }
+      .trash-project-copy {
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+      }
+      .trash-project-copy .project-links { margin-top: auto; }
+    }
     .project-media { display: block; }
     .project-video {
       width: 100%;
@@ -691,6 +701,10 @@
 
         <p class="bio">
           My research interests lie in robot learning and computer vision for manipulation, particularly learning from video and hierarchical policies that connect high-level subgoals with continuous low-level control. 
+        </p>
+
+        <p class="bio">
+          Feel free to reach out! I’m always happy to connect and explore opportunities to learn and collaborate in robotics.
         </p>
 
         <div class="links">
@@ -815,8 +829,8 @@
         <div class="project-heading">
           <h3><a href="projects/trash-robot.html">Trash Collection Robot: Mechanical Design and Fabrication</a></h3>
           <div class="project-side project-meta">
-            <p class="project-type">Robotic arm &amp; gripper design</p>
-            <span>Aug – Dec 2026</span>
+            <span class="project-type">Robotic arm &amp; gripper design</span>
+            <span class="project-date">Aug – Dec 2026</span>
           </div>
         </div>
         <a class="research-preview" href="projects/trash-robot.html" aria-label="View the Trash Collection Robot project">
@@ -825,7 +839,7 @@
             <img src="assets/trash-robot-demo-preview.jpg" alt="Robotic gripper lifting a water bottle">
           </video>
         </a>
-        <div>
+        <div class="trash-project-copy">
           <p>
             Designed and fabricated a robotic arm and gripper using CAD and 3D printing to pick up
             paper, a bean bag, and a plastic water bottle and place them in a bin.
@@ -833,9 +847,10 @@
             payload force to joint torques, then used those estimates to evaluate motor and gear ratio
             options for lifting the load.
           </p>
-          <div class="research-links">
+          <div class="research-links project-links">
             <a href="projects/trash-robot.html">Project details</a>
             <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc">Onshape gripper design</a>
+            <a href="https://cad.onshape.com/documents/42f42511b1d184d699e02dcc/w/af5e2bc8f7f5f33998313845/e/a7b4c2e223f16d7122ae8422">Onshape robot assembly</a>
           </div>
         </div>
       </article>
@@ -844,8 +859,8 @@
         <div class="project-heading">
           <h3><a href="https://bitw1z.medium.com/turning-ideas-into-reality-project-completion-and-new-frontier-43c1b88f5ec7">Autonomous Vision-Guided 3-DoF Robotic Arm</a></h3>
           <div class="project-side project-meta">
-            <p class="project-type">Visual perception</p>
-            <span>Oct 2024 – Jan 2025</span>
+            <span class="project-type">Visual perception</span>
+            <span class="project-date">Oct 2024 – Jan 2025</span>
           </div>
         </div>
         <div class="project-media">
