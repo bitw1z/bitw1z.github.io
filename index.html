@@ -355,21 +355,13 @@
       margin-top: 12px;
     }
 
-    .teaching-row {
-      display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: 30px;
-      margin: 22px 0;
+    .teaching-list {
+      margin: 0;
+      padding-left: 1.25em;
     }
 
-    .teaching-row h3 {
-      font-size: 17px;
-      margin-bottom: 5px;
-    }
-
-    .teaching-row p {
-      font-size: 15px;
-      color: var(--muted);
+    .teaching-list li + li {
+      margin-top: 8px;
     }
 
     footer {
@@ -445,8 +437,7 @@
         margin-top: 9px;
       }
 
-      .project,
-      .teaching-row {
+      .project {
         grid-template-columns: 1fr;
         gap: 8px;
       }
@@ -636,8 +627,12 @@
         top: 0.25em;
       }
     }
+    .vision-arm-preview .research-preview-video { object-fit: contain; }
     @media (prefers-reduced-motion: reduce) {
-      .vision-arm-preview { background-image: url("assets/vision-guided-arm-pick-and-place-preview.jpg"); }
+      .vision-arm-preview {
+        background-image: url("assets/vision-guided-arm-pick-and-place-preview.jpg");
+        background-size: contain;
+      }
     }
     .preview-task-label {
       display: block;
@@ -724,7 +719,7 @@
           </video>
         </a>
         <div>
-          <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a> <span class="submission-note">(Submitted to IEEE ICRA 2027)</span></h3>
+          <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a> <span class="submission-note">(Co-second author · Submitted to IEEE ICRA 2027)</span></h3>
           <p class="research-summary">GIST uses auxiliary Gaussian-mixture subgoal prediction during training to shape visual representations for end-to-end manipulation. The auxiliary head is removed at deployment, so the policy acts without a high-level predictor or subgoal input. Subgoal supervision improves real-world full-task success by <strong>33.3 percentage points</strong> over the same policy trained without the auxiliary loss.</p>
           <div class="research-links">
             <a href="https://gist-implicit-subgoal.github.io/">Project website</a>
@@ -897,43 +892,19 @@
     <section id="teaching" aria-labelledby="teaching-title">
       <div class="section-head">
         <h2 id="teaching-title">Teaching</h2>
-
-        <span class="section-note">
-          Carnegie Mellon University
-        </span>
+        <span class="section-note">Undergraduate Teaching Assistant</span>
       </div>
 
-      <div class="teaching-row">
-        <div class="project-side">Aug 2026 – Present</div>
-
-        <div>
-          <h3>
-            Teaching Assistant · Matrices and Linear Transformations
-          </h3>
-
-          <p>
-            Lead two weekly recitations for 20+ students on least
-            squares, eigenvalue analysis, and matrix decompositions,
-            including LU, QR, and SVD.
-          </p>
-        </div>
-      </div>
-
-      <div class="teaching-row">
-        <div class="project-side">Jan – Jun 2023</div>
-
-        <div>
-          <h3>
-            Teaching Assistant · Introduction to Electrical
-            and Computer Engineering
-          </h3>
-
-          <p>
-            Instructed weekly labs and supported 50+ students in
-            C programming, embedded systems, and systematic debugging.
-          </p>
-        </div>
-      </div>
+      <ul class="teaching-list">
+        <li>
+          <a href="https://coursecatalog.web.cmu.edu/schools-colleges/melloncollegeofscience/departmentofmathematicalsciences/courses/courses.pdf#page=3">21-241 Matrices and Linear Transformations</a>,
+          Carnegie Mellon University, Aug 2026 – Present
+        </li>
+        <li>
+          <a href="https://courses.ece.cmu.edu/18100">18-100 Introduction to Electrical and Computer Engineering</a>,
+          Carnegie Mellon University, Spring 2023
+        </li>
+      </ul>
     </section>
   </main>
 
