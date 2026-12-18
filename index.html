@@ -628,6 +628,7 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
+      .xarm7-preview { background-image: url("assets/xarm7-parry-preview.jpg"); }
       .trash-robot-preview { background-image: url("assets/trash-robot-demo-preview.jpg?v=df578142"); }
       .vision-arm-preview {
         background-image: url("assets/vision-guided-arm-pick-and-place-preview.jpg?v=8193d245");
@@ -795,15 +796,21 @@
         </div>
       </article>
 
-      <article class="project">
-        <div class="project-side">
-          <p class="project-type">Kinematics &amp; Control</p>
-          <span>Aug – Dec 2026</span>
-        </div>
-
-        <div>
+      <article class="project research-entry" id="xarm7">
+        <div class="project-heading">
           <h3>xArm7 Robot Arm Kinematics and Control</h3>
-
+          <div class="project-side project-meta">
+            <span class="project-type">Kinematics &amp; Control</span>
+            <span class="project-date">Aug – Dec 2026</span>
+          </div>
+        </div>
+        <div class="research-preview xarm7-preview">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/xarm7-parry-preview.jpg" aria-label="Physical xArm7 parry demonstration" width="200" height="200">
+            <source src="assets/xarm7-parry-preview.mp4" type="video/mp4">
+            <img src="assets/xarm7-parry-preview.jpg" alt="xArm7 with illuminated rods during a parry demonstration">
+          </video>
+        </div>
+        <div>
           <p>
             Implemented DH-based forward kinematics, a geometric
             Jacobian, and numerical inverse kinematics from scratch
