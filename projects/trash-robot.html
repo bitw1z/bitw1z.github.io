@@ -125,25 +125,32 @@
       width:116.36%;
       transform:translate(-1.3%,-13.67%);
     }
-    .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,196px)); gap:16px; }
+    .gripper-test-layout {
+      --test-video-width:196px;
+      --test-gap:16px;
+      gap:var(--test-gap);
+    }
+    .gripper-tests { display:grid; grid-template-columns:repeat(2,minmax(0,var(--test-video-width))); gap:var(--test-gap); }
     .gripper-tests video { width:100%; aspect-ratio:9/16; object-fit:contain; background:var(--soft); }
     @media(min-width:821px) {
       .design-layout > .prototype-photo { width:100%; justify-self:end; }
-      .gripper-test-layout { gap:24px; }
+      .gripper-test-layout {
+        grid-template-columns:minmax(0,1fr) minmax(0,calc(var(--test-video-width) + var(--test-video-width) + var(--test-gap)));
+      }
       .design-layout-compact {
         grid-template-columns:minmax(0,1fr) minmax(240px,30%);
         gap:24px;
       }
       .arm-design-layout { grid-template-columns:minmax(0,1fr) minmax(0,236px); }
     }
-    @media(max-width:480px) { .gripper-tests { gap:12px; } }
-    .cad-title { font-size:18px; margin:26px 0 12px; }
+    @media(max-width:480px) { .gripper-test-layout { --test-gap:12px; } }
+    .cad-title { font-size:18px; margin:12px 0 8px; }
     .cad-label { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; }
     .cad-label strong { margin:0; }
     .cad-label a { font-size:15px; font-weight:500; }
     .cad-gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
     .cad-gallery a { display:block; }
-    .cad-gallery img { display:block; width:100%; height:210px; object-fit:contain; object-position:center bottom; }
+    .cad-gallery img { display:block; width:100%; height:210px; object-fit:contain; object-position:center; }
     @media(max-width:620px) { .cad-gallery { grid-template-columns:1fr; } }
     .final-robot-media {
       display:grid;
