@@ -644,8 +644,8 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .turtlebot-preview { background-image: url("assets/turtlebot-preview-3x.jpg"); }
-      .xarm7-preview { background-image: url("assets/xarm7-parry-bright-preview.jpg?v=softened"); }
+      .turtlebot-preview { background-image: url("assets/turtlebot-overhead-3x.jpg"); }
+      .xarm7-preview { background-image: url("assets/xarm7-fixed-tip-preview.jpg"); }
       .trash-robot-preview { background-image: url("assets/trash-robot-demo-preview.jpg?v=df578142"); }
       .vision-arm-preview {
         background-image: url("assets/vision-guided-arm-pick-and-place-preview.jpg?v=8193d245");
@@ -797,22 +797,24 @@
           </div>
         </div>
         <a class="research-preview turtlebot-preview" href="projects/turtlebot.html" aria-label="View TurtleBot project details">
-          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/turtlebot-preview-3x.jpg" aria-label="TurtleBot driving around two obstacles at three times the original speed" width="200" height="200">
-            <source src="assets/turtlebot-preview-3x.mp4" type="video/mp4">
-            <img src="assets/turtlebot-preview-3x.jpg" alt="TurtleBot on the test track beside the laptop visualization" width="200" height="200">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/turtlebot-overhead-3x.jpg" aria-label="Overhead view of TurtleBot driving around two obstacles at three times the original speed" width="200" height="200">
+            <source src="assets/turtlebot-overhead-3x.mp4" type="video/mp4">
+            <img src="assets/turtlebot-overhead-3x.jpg" alt="Overhead view of TurtleBot on the marked test track beside two cylindrical obstacles" width="200" height="200">
           </video>
         </a>
         <div>
           <p>
-            Trained an MLP steering-angle predictor on features from
-            a frozen pretrained ResNet using collected driving data,
-            enabling a full autonomous lap.
+            Used a complementary filter to estimate the TurtleBot’s yaw angle
+            and built a map from 2D LiDAR scans using point-to-point ICP.
+            Implemented a particle filter to estimate the robot’s position
+            and orientation within that map.
           </p>
 
           <p>
-            Implemented particle-filter localization and point-to-point
-            ICP with SVD-based alignment to connect LiDAR mapping,
-            pose estimation, and autonomous driving.
+            Collected four laps of driving data and trained an MLP to predict
+            steering angles from features extracted by a frozen pretrained
+            ResNet. The TurtleBot completed a <strong>full autonomous lap</strong>
+            using the learned steering model.
           </p>
           <div class="research-links project-links">
             <a href="projects/turtlebot.html">Project Details</a>
@@ -829,22 +831,24 @@
           </div>
         </div>
         <a class="research-preview xarm7-preview" href="projects/xarm7.html" aria-label="View xArm7 project details">
-          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/xarm7-parry-bright-preview.jpg?v=softened" aria-label="xArm7 parry demonstration" width="200" height="200">
-            <source src="assets/xarm7-parry-bright-preview.mp4?v=softened" type="video/mp4">
-            <img src="assets/xarm7-parry-bright-preview.jpg?v=softened" alt="xArm7 holding an illuminated green rod during a parry demonstration">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/xarm7-fixed-tip-preview.jpg" aria-label="xArm7 reorienting a lightsaber while keeping its tip fixed" width="200" height="200">
+            <source src="assets/xarm7-fixed-tip-preview.mp4" type="video/mp4">
+            <img src="assets/xarm7-fixed-tip-preview.jpg" alt="xArm7 tilting its wrist while holding a green lightsaber" width="200" height="200">
           </video>
         </a>
         <div>
           <p>
-            Implemented DH-based forward kinematics, a geometric
+            Wrote the kinematics and trajectory generation code for the
+            xArm7 from scratch. Implemented forward kinematics, a geometric
             Jacobian, and a damped least-squares inverse kinematics solver.
           </p>
 
           <p>
-            Generated trajectories using linear position interpolation
-            and quaternion SLERP with variable command frequency.
-            Validated alternative joint configurations and
-            vision-guided motions on a physical xArm7.
+            Generated trajectories using linear interpolation and quaternion
+            SLERP, then adjusted the timing of streamed joint commands to
+            smooth the motion. We tested the code by tracing straight lines,
+            rotating a lightsaber around its fixed tip, and performing a
+            vision-guided parry.
           </p>
           <div class="research-links project-links">
             <a href="projects/xarm7.html">Project Details</a>
@@ -869,15 +873,20 @@
         </a>
         <div class="trash-project-copy">
           <p>
-            Designed and fabricated a robotic arm and gripper using CAD and 3D printing to pick up
-            paper, a bean bag, and a plastic water bottle and place them in a bin.
-            I used the arm’s Jacobian transpose to map the
-            payload force to joint torques, then used those estimates to evaluate motor and gear ratio
-            options for lifting the load.
+            Designed and 3D-printed a gripper and built a single-pivot arm
+            for a mobile robot that could collect paper, a water bottle, and
+            a bean bag. Estimated the required joint torque to compare
+            motors and gear ratios.
+          </p>
+
+          <p>
+            Floor tests led to a wider gripper opening and tapered fingertips
+            that could slide under paper. In the final demo, the robot picked
+            up all three objects and deposited them in a bin.
           </p>
           <div class="research-links project-links">
             <a href="projects/trash-robot.html">Project Details</a>
-            <a href="projects/trash-robot.html#final-demo">Final Demo</a>
+            <a href="projects/trash-robot.html#final-demo">Watch the Full Demo</a>
             <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc">Gripper CAD</a>
             <a href="https://cad.onshape.com/documents/6a78779c0c0d058fbf4b2bb2/w/c7b10e94047bc856ee767166/e/83dd88910f1bb5796d9dd7c9?renderMode=0&amp;uiState=6b24b0a6ea5bb2095a2f1cc4">Assembly CAD</a>
           </div>
@@ -900,14 +909,14 @@
         </a>
         <div>
           <p>
-            I built an end-to-end pick-and-place system for a custom 3-DoF robotic arm.
-            I detected objects with YOLO on an ESP32 camera feed and used
+            Built an end-to-end pick-and-place system for a custom 3-DoF robotic arm.
+            Detected objects with YOLO on an ESP32 camera feed and used
             checkerboard calibration to map detected object centers from image
             pixels to coordinates in the robot's workspace.
           </p>
 
           <p>
-            I computed joint angles with inverse kinematics, verified the
+            Computed joint angles with inverse kinematics, verified the
             resulting end-effector positions with forward kinematics, and sent
             the joint commands to an Arduino to drive the motors. The system
             achieved a <strong>90% success rate</strong> in pick-and-place trials.
