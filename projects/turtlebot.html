@@ -49,16 +49,19 @@
     .yaw-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .yaw-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .yaw-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
-    .yaw-intro, .yaw-trial-media, .yaw-plots { display: grid; gap: 18px; align-items: start; margin-top: 20px; }
+    .yaw-intro, .yaw-trial-media, .yaw-comparison { display: grid; gap: 18px; align-items: start; margin-top: 20px; }
     .yaw-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
     .yaw-intro .yaw-copy, .yaw-intro .yaw-copy p:last-child { margin: 0; }
     .yaw-trial-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1.295fr); }
-    .yaw-plots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .yaw-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .yaw-comparison-group { display: grid; gap: 12px; min-width: 0; }
+    .yaw-comparison-group h3 { margin: 0; font-size: 19px; }
     .yaw-evidence figure { min-width: 0; margin: 0; }
     .yaw-evidence img, .yaw-evidence video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
     .yaw-evidence video { background: #151719; }
-    .yaw-plots img { aspect-ratio: 1; object-fit: contain; background: #fff; }
     .yaw-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .yaw-comparison figcaption { margin: 0 0 6px; }
+    .yaw-comparison-note { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -66,7 +69,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-intro, .yaw-trial-media, .yaw-plots { grid-template-columns: minmax(0, 1fr); }
+      .yaw-intro, .yaw-trial-media, .yaw-comparison { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -336,26 +339,39 @@ if __name__ == '__main__':
             <figcaption>Trial data and mean return error for each <var>α</var>.</figcaption>
           </figure>
         </div>
-        <div class="yaw-plots">
-          <figure>
-            <a href="../assets/turtlebot-yaw-alpha-0-5.webp" aria-label="View the full-size plot for alpha 0.5">
-              <img src="../assets/turtlebot-yaw-alpha-0-5.webp" width="642" height="634" alt="End-of-trial yaw plot with the fused estimate halfway between the odometry and IMU readings" loading="lazy">
-            </a>
-            <figcaption><var>α</var> = 0.5</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/turtlebot-yaw-alpha-0-1.webp" aria-label="View the full-size plot for alpha 0.1">
-              <img src="../assets/turtlebot-yaw-alpha-0-1.webp" width="682" height="684" alt="End-of-trial yaw plot with the fused estimate closer to odometry" loading="lazy">
-            </a>
-            <figcaption><var>α</var> = 0.1</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/turtlebot-yaw-alpha-0-02.webp" aria-label="View the full-size plot for alpha 0.02">
-              <img src="../assets/turtlebot-yaw-alpha-0-02.webp" width="970" height="950" alt="End-of-trial yaw plot with the fused estimate nearly overlapping the odometry reading" loading="lazy">
-            </a>
-            <figcaption><var>α</var> = 0.02</figcaption>
-          </figure>
+        <div class="yaw-comparison">
+          <div class="yaw-comparison-group" role="group" aria-labelledby="yaw-alpha-0-5">
+            <h3 id="yaw-alpha-0-5"><var>α</var> = 0.5</h3>
+            <figure>
+              <figcaption>Start</figcaption>
+              <a href="../assets/turtlebot-yaw-alpha-0-5-start.webp" aria-label="View the full-size start plot for alpha 0.5">
+                <img src="../assets/turtlebot-yaw-alpha-0-5-start.webp" width="640" height="610" alt="Initial yaw estimates from the IMU, odometry, and fusion node at alpha 0.5" loading="lazy">
+              </a>
+            </figure>
+            <figure>
+              <figcaption>Final</figcaption>
+              <a href="../assets/turtlebot-yaw-alpha-0-5-final.webp" aria-label="View the full-size final plot for alpha 0.5">
+                <img src="../assets/turtlebot-yaw-alpha-0-5-final.webp" width="640" height="610" alt="Final yaw estimates from the IMU, odometry, and fusion node at alpha 0.5" loading="lazy">
+              </a>
+            </figure>
+          </div>
+          <div class="yaw-comparison-group" role="group" aria-labelledby="yaw-alpha-0-1">
+            <h3 id="yaw-alpha-0-1"><var>α</var> = 0.1</h3>
+            <figure>
+              <figcaption>Start</figcaption>
+              <a href="../assets/turtlebot-yaw-alpha-0-1-start.webp" aria-label="View the full-size start plot for alpha 0.1">
+                <img src="../assets/turtlebot-yaw-alpha-0-1-start.webp" width="640" height="610" alt="Initial yaw estimates from the IMU, odometry, and fusion node at alpha 0.1" loading="lazy">
+              </a>
+            </figure>
+            <figure>
+              <figcaption>Final</figcaption>
+              <a href="../assets/turtlebot-yaw-alpha-0-1-final.webp" aria-label="View the full-size final plot for alpha 0.1">
+                <img src="../assets/turtlebot-yaw-alpha-0-1-final.webp" width="640" height="610" alt="Final yaw estimates from the IMU, odometry, and fusion node at alpha 0.1" loading="lazy">
+              </a>
+            </figure>
+          </div>
         </div>
+        <p class="yaw-comparison-note">The plots retain their original axis ranges.</p>
       </div>
     </section>
 
