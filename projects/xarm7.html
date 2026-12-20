@@ -50,7 +50,8 @@
     figcaption { margin-top: 8px; }
     .final-video { width: min(100%, 330px); justify-self: end; }
     .final-video video { aspect-ratio: 9 / 16; }
-    .methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .ik-method { grid-column: 1 / -1; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -75,12 +76,12 @@
   <main class="wrap">
     <div class="intro">
       <h1>xArm7 Robot Arm Kinematics and Control</h1>
-      <h2>Starting Point</h2>
+      <h2>The Control Challenge</h2>
       <div class="split intro-layout">
         <div class="copy">
-          <p class="lead">We started with a physical xArm7 and the provided <code>xarm7_lib</code> interface for reading the arm’s state and sending joint commands. I wrote the motion-control code that turned the task goals into those commands.</p>
-          <p>Our tasks included tracing a straight line on a plane, changing the tool’s orientation while keeping its tip at the same point, and moving the arm with a trapezoidal velocity profile.</p>
-          <p>This was a team capstone. We worked through design decisions together, including how to select reachable targets on a plane and how to time the servo commands.</p>
+          <p class="lead">At the start of the capstone, we were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, to read joint angles and send joint commands. Our first challenge was figuring out what to tell those seven joints to do so the tool tip would move the way we wanted.</p>
+          <p>We were asked to draw a straight line on a plane, change the tool’s orientation while keeping its tip in the same place, and move the arm with a trapezoidal velocity profile. We wrote the motion-control code from scratch, using the kinematics and trajectory generation we had learned in class.</p>
+          <p>This was a team capstone, and we worked through design decisions together, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
           <p class="project-links">
             <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
             <a href="#final-demo">Jump to the full demo</a>
@@ -106,15 +107,17 @@
       <div class="methods">
         <div class="copy">
           <h3>Forward kinematics</h3>
-          <p>I chained the seven modified Denavit–Hartenberg transforms to compute the pose of the tool flange, the mounting plate at the robot’s wrist. The attached tool tip is offset from that plate. I kept the intermediate transforms so I could reuse each joint’s position and axis in the Jacobian.</p>
+          <p>We chained seven modified Denavit–Hartenberg transforms to compute the wrist mounting plate’s pose from the joint angles.</p>
         </div>
         <div class="copy">
           <h3>Geometric Jacobian</h3>
-          <p>Each joint axis gives one column of the angular Jacobian. Its cross product with the vector from that joint to the flange gives the corresponding linear contribution. Together, the 6 × 7 Jacobian maps joint rates to the flange’s linear and angular velocities.</p>
+          <p>Differentiating the full forward-kinematics expression algebraically would have been cumbersome for seven joints. We built the Jacobian geometrically from each joint’s axis and position. The joint axis gives the angular contribution, and its cross product with the vector from the joint to the wrist gives the linear contribution.</p>
         </div>
-        <div class="copy">
+        <div class="copy ik-method">
           <h3>Numerical inverse kinematics</h3>
-          <p>I combined position and rotation errors into a six-dimensional pose error. My first solver used Jacobian-transpose gradient descent, which took 5,576 iterations to reach the error tolerance in one tuning run. Solving IK at each waypoint made that slow convergence a bottleneck. I switched to damped least squares to get more useful joint updates in fewer iterations. Each step solves for joint changes that reduce the pose error, with damping to limit large updates near singular configurations.</p>
+          <p>We computed a six-dimensional error from the difference between the current and desired poses, using three position errors and a rotation vector. Our first solver used Jacobian-transpose gradient descent. At each iteration, we recomputed the pose error and used the Jacobian transpose to turn it into an update to the joint angles.</p>
+          <p>With a limit of 100 iterations and a tolerance of 10<sup>−3</sup>, the solver stopped with an error norm of about 0.207. We raised the limit to 10,000 and tightened the tolerance to 10<sup>−5</sup>. We also tuned the learning rate. Large steps could overshoot and increase the error, while small steps took too long. At a learning rate of 0.05, the solver reached an error norm of 9.98 × 10<sup>−6</sup> in 5,576 iterations and returned the joint angles as soon as the error dropped below the tolerance.</p>
+          <p>That many iterations made IK a bottleneck when we had to solve it at each waypoint. We switched to damped least squares to converge in fewer iterations. Each step solves for a joint update that reduces the local pose error, with damping to limit large updates near singular configurations.</p>
         </div>
       </div>
     </section>
