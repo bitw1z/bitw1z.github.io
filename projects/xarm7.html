@@ -52,8 +52,7 @@
     .centered-demo > figure { align-self: center; }
     .plane-steps h3:not(:first-child),
     .line-profile { margin-top: 20px; }
-    .profile-crop { position: relative; aspect-ratio: 690 / 760; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
-    .profile-crop img { position: absolute; display: block; top: -1.05%; left: 0; width: 106.81%; max-width: none; height: auto; }
+    .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
     .motion-test { margin-top: 16px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
@@ -176,9 +175,7 @@
           <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We also needed to decide how fast the tip should move along that path. We used a <strong>trapezoidal velocity profile</strong> so the arm could build up speed gradually, move at a steady pace through the middle of the line, and slow down before reaching the second endpoint. Giving the arm time to speed up and slow down kept the planned acceleration finite.</p>
         </div>
         <figure class="velocity-profile">
-          <div class="profile-crop">
-            <img src="../assets/xarm7-trapezoidal-profile-reference.png" width="737" height="779" alt="Position, velocity, and acceleration during the acceleration, constant-speed, and deceleration phases." loading="lazy">
-          </div>
+          <img src="../assets/xarm7-trapezoidal-profile-velocity-acceleration.png" width="690" height="547" alt="Velocity and acceleration during the acceleration, constant-speed, and deceleration phases." loading="lazy">
           <figcaption>Ideal trapezoidal velocity profile. <a href="https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html">MathWorks</a></figcaption>
         </figure>
       </div>
