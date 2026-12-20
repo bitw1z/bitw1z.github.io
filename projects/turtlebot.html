@@ -38,6 +38,25 @@
     h2 { margin: 0; font-size: 27px; font-weight: 600; }
     .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
+    .yaw-copy { max-width: 760px; margin-top: 18px; }
+    .yaw-copy h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
+    .yaw-copy h3:first-child { margin-top: 0; }
+    .yaw-copy p, .yaw-copy ul { margin: 0 0 14px; }
+    .yaw-copy ul { padding-inline-start: 1.3em; }
+    .yaw-copy li + li { margin-top: 5px; }
+    .yaw-copy .yaw-equation { padding: 10px 16px; border-left: 3px solid var(--blue); background: #eef3f8; }
+    .yaw-copy li .yaw-equation { margin: 6px 0 0; }
+    .yaw-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+    .yaw-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
+    .yaw-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
+    .yaw-trial-media, .yaw-plots { display: grid; gap: 18px; align-items: start; margin-top: 20px; }
+    .yaw-trial-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1.295fr); }
+    .yaw-plots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .yaw-evidence figure { min-width: 0; margin: 0; }
+    .yaw-evidence img, .yaw-evidence video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .yaw-evidence video { background: #151719; }
+    .yaw-plots img { aspect-ratio: 1; object-fit: contain; background: #fff; }
+    .yaw-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -45,6 +64,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
+      .yaw-trial-media, .yaw-plots { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -72,6 +92,257 @@
 
     <section aria-labelledby="yaw-estimation">
       <h2 id="yaw-estimation">Estimating Yaw with a Complementary Filter</h2>
+      <div class="yaw-copy">
+        <h3>Why fuse two yaw estimates?</h3>
+        <p>We fused yaw estimates from the IMU gyroscope and wheel odometry using a <strong>complementary filter</strong>. The gyroscope responds quickly to turns. Over time, small biases can build up as we integrate its readings. Wheel odometry estimates yaw from how far the wheels turn, so it can pick up errors when the wheels slip.</p>
+
+        <h3>How the filter worked</h3>
+        <p>We split the estimator into three ROS 2 nodes.</p>
+        <ul>
+          <li>
+            <strong>IMU yaw integrator.</strong> Integrated the angular velocity about the vertical axis, <var>ω</var><sub>z</sub>, over the time between IMU messages, <var>Δt</var>, then published yaw on <code>/yaw/imu</code>.
+            <p class="yaw-equation"><var>θ</var><sub>new</sub> = wrap(<var>θ</var><sub>prev</sub> + <var>ω</var><sub>z</sub> × <var>Δt</var>)</p>
+          </li>
+          <li><strong>Odometry yaw extractor.</strong> Converted the orientation quaternion from wheel odometry into a yaw angle and published it on <code>/yaw/odom</code>.</li>
+          <li><strong>Complementary filter.</strong> Combined the latest yaw estimate from each node and published the result on <code>/yaw/fused</code>.</li>
+        </ul>
+        <p class="yaw-equation"><var>θ</var><sub>fused</sub> = wrap((1 − <var>α</var>) × <var>θ</var><sub>odom</sub> + <var>α</var> × <var>θ</var><sub>IMU</sub>)</p>
+        <p>Increasing <var>α</var> gives the IMU more weight. The result is wrapped to the range −π to π.</p>
+
+        <h3>How we tuned <var>α</var></h3>
+        <p>We lined up the TurtleBot with a wall and treated that heading as zero for each trial. We turned it five full rotations counterclockwise and five clockwise, then lined it up with the same wall. We recorded the IMU, odometry, and fused yaw at the start and finish. Since the robot ended in the same physical orientation, the expected change was zero.</p>
+        <p>We ran three trials each at <var>α</var> = 0.5, 0.1, and 0.02. We chose <strong><var>α</var> = 0.1</strong> because it gave the smallest mean absolute change in fused yaw, about <strong>0.018 rad (1.0°)</strong>.</p>
+        <h3>ROS 2 node code</h3>
+        <p>The fusion code below shows the <var>α</var> = 0.5 setting.</p>
+      </div>
+      <details class="yaw-code">
+        <summary>View IMU yaw integrator code</summary>
+        <pre tabindex="0" aria-label="IMU yaw integrator Python code"><code>'''Integrate angular velocity in z direction from IMU measurements to estimate yaw'''
+
+import math
+import rclpy
+
+from rclpy.node import Node
+from sensor_msgs.msg import Imu
+from std_msgs.msg import Float64
+
+class ImuYawIntegrator(Node):
+    '''ROS2 node that estimates yaw from angular velocity in IMU measurements'''
+
+    def __init__(self):
+        '''Initialize the node, subscription, and publisher'''
+        self.theta = 0
+        self.previous_time = None
+        super().__init__('imu_yaw_integrator')
+        self.subscription = self.create_subscription(Imu, '/imu', self.imu_callback, 10)
+        self.publisher = self.create_publisher(Float64, '/yaw/imu', 10)
+
+    def imu_callback(self, msg):
+        '''Integrate the angular velocity'''
+        self.get_logger().info(
+            f'Angular velocity z: "{msg.angular_velocity.z}"/n'
+        )
+
+        current_time = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+
+        if self.previous_time is None:
+            self.previous_time = current_time
+            return
+
+        self.get_logger().info(
+            f'Current time stamp: "{current_time}"/n'
+        )
+
+        delta_t = current_time - self.previous_time
+        self.theta += msg.angular_velocity.z * delta_t
+        self.theta = (self.theta + math.pi) % (2 * math.pi) - math.pi
+        self.previous_time = current_time
+
+        yaw_msg = Float64()
+        yaw_msg.data = self.theta
+        self.publisher.publish(yaw_msg)
+
+        self.get_logger().info(
+            f'Final yaw angle: "{yaw_msg.data}"/n'
+        )
+
+def main(args=None):
+    """Initialize ROS 2 and run the IMU yaw integrator node."""
+    rclpy.init(args=args)
+
+    imu_node = ImuYawIntegrator()
+
+    rclpy.spin(imu_node)
+
+    imu_node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+</code></pre>
+      </details>
+      <details class="yaw-code">
+        <summary>View Odometry yaw extractor code</summary>
+        <pre tabindex="0" aria-label="Odometry yaw extractor Python code"><code>""" Node to extract Yaw from odom data"""
+
+import math
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Float64
+from nav_msgs.msg import Odometry
+from tf_transformations import euler_from_quaternion
+
+
+
+class OdomYawExtractor(Node):
+    """Node to extract Yaw from odom data"""
+    def __init__(self):
+        super().__init__('odom_yaw_extractor')
+        self.subscription = self.create_subscription(
+            Odometry,
+            '/odom',
+            self.listener_callback,
+            10)
+        self.publisher_ = self.create_publisher(Float64, '/yaw/odom', 10)
+
+    def listener_callback(self, msg):
+        """extract yaw from published odom data"""
+        orientation = msg.pose.pose.orientation
+        quat = (
+            orientation.x,
+            orientation.y,
+            orientation.z,
+            orientation.w,
+        )
+        _, _, yaw = euler_from_quaternion(quat)
+        yaw = yaw % 2*math.pi
+        if yaw &gt; math.pi:
+            yaw = yaw - (2*math.pi)
+
+        out_msg = Float64()
+        out_msg.data = yaw
+        self.publisher_.publish(out_msg)
+        self.get_logger().info(f'Publishing yaw: {out_msg.data}')
+
+def main(args=None):
+    """main function to spin the node"""
+    rclpy.init(args=args)
+
+    node = OdomYawExtractor()
+
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+</code></pre>
+      </details>
+      <details class="yaw-code">
+        <summary>View Complementary yaw fusion code</summary>
+        <pre tabindex="0" aria-label="Complementary yaw fusion Python code"><code>import math
+import rclpy
+
+from rclpy.node import Node
+from sensor_msgs.msg import Imu
+from std_msgs.msg import Float64
+from nav_msgs.msg import Odometry
+from tf_transformations import euler_from_quaternion
+
+class ComplemantaryYawFusion(Node):
+
+    def __init__(self):
+        super().__init__('complemantary_yaw_fusion')
+        
+        self.imu_subscription = self.create_subscription(Imu, '/yaw/imu', self.imu_callback, 10)
+        self.odom_subscription = self.create_subscription(Odometry, '/yaw/odom', self.odom_callback, 10)
+        
+        self.imu_theta = 0 
+        self.odom_theta = 0 
+        
+        self.publisher = self.create_publisher(Float64, '/yaw/fused', 10)
+        
+    def imu_callback(self, msg): 
+        alpha = 0.5
+        self.imu_theta = msg.data 
+        if self.odom_theta is not None:
+            fused = alpha * self.imu_theta + (1 - alpha) * self.odom_theta
+            fused = fused % (2 * math.pi)
+            if fused &gt; math.pi: 
+                fused = fused - 2 * math.pi
+        
+        out_msg = Float64()
+        out_msg.data = fused
+        self.publisher_.publish(out_msg)
+        self.get_logger().info(f'Publishing fused theta: {out_msg.data}')
+        
+    def odom_callback(self, msg): 
+        alpha = 0.5
+        self.odom_theta = msg.data 
+        if self.imu_theta is not None:
+            fused = alpha * self.imu_theta + (1 - alpha) * self.odom_theta
+            fused = fused % (2 * math.pi)
+            if fused &gt; math.pi: 
+                fused = fused - 2 * math.pi
+                
+        out_msg = Float64()
+        out_msg.data = fused
+        self.publisher_.publish(out_msg)
+        self.get_logger().info(f'Publishing fused theta: {out_msg.data}')
+
+def main(args=None):
+    """Initialize ROS 2 and run the IMU yaw integrator node."""
+    rclpy.init(args=args)
+
+    fused_node = ComplemantaryYawFusion()
+
+    rclpy.spin(fused_node)
+
+    fused_node.destroy_node()
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+</code></pre>
+      </details>
+      <div class="yaw-evidence">
+        <div class="yaw-trial-media">
+          <figure>
+            <video controls playsinline preload="none" width="640" height="640" poster="../assets/turtlebot-yaw-trial.jpg" aria-label="TurtleBot turning in place during a yaw filter trial">
+              <source src="../assets/turtlebot-yaw-trial.mp4" type="video/mp4">
+              <a href="../assets/turtlebot-yaw-trial.mp4">Watch the yaw trial</a>
+            </video>
+            <figcaption>TurtleBot rotation trial.</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/turtlebot-yaw-trial-data.webp" aria-label="View the full-size yaw trial data">
+              <img src="../assets/turtlebot-yaw-trial-data.webp" width="1238" height="956" alt="Spreadsheet of starting and final odometry, IMU, and fused yaw readings for three trials at each filter weight" loading="lazy">
+            </a>
+            <figcaption>Trial data and mean return error for each <var>α</var>.</figcaption>
+          </figure>
+        </div>
+        <div class="yaw-plots">
+          <figure>
+            <a href="../assets/turtlebot-yaw-alpha-0-5.webp" aria-label="View the full-size plot for alpha 0.5">
+              <img src="../assets/turtlebot-yaw-alpha-0-5.webp" width="642" height="634" alt="End-of-trial yaw plot with the fused estimate halfway between the odometry and IMU readings" loading="lazy">
+            </a>
+            <figcaption><var>α</var> = 0.5</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/turtlebot-yaw-alpha-0-1.webp" aria-label="View the full-size plot for alpha 0.1">
+              <img src="../assets/turtlebot-yaw-alpha-0-1.webp" width="682" height="684" alt="End-of-trial yaw plot with the fused estimate closer to odometry" loading="lazy">
+            </a>
+            <figcaption><var>α</var> = 0.1</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/turtlebot-yaw-alpha-0-02.webp" aria-label="View the full-size plot for alpha 0.02">
+              <img src="../assets/turtlebot-yaw-alpha-0-02.webp" width="970" height="950" alt="End-of-trial yaw plot with the fused estimate nearly overlapping the odometry reading" loading="lazy">
+            </a>
+            <figcaption><var>α</var> = 0.02</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
     <section aria-labelledby="lidar-mapping">
