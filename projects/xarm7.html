@@ -112,8 +112,8 @@
       <h2 id="control-challenge">The Control Challenge</h2>
       <div class="copy">
         <p class="lead">Given a physical xArm7 and its <code>xarm7_lib</code> interface, we were asked to write our own motion-control code from scratch. Our tasks included <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>.</p>
+        <p>I wrote the motion-control code, including the full <code>Robot_Computator</code> class for kinematics and trajectory generation. We made the design decisions as a team, including how to pick reachable points on the plane and how to time the servo commands for smooth motion.</p>
         <p>Our first step was figuring out how to move the robot to a desired pose. We started with kinematics, then used trajectory generation to plan how the arm would move between poses.</p>
-        <p>We worked through design decisions as a team, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
         <p class="project-links">
           <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
           <a href="#final-demo">Jump to the full demo</a>
