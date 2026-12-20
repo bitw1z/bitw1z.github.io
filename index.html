@@ -644,7 +644,7 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .turtlebot-preview { background-image: url("assets/turtlebot-lap2-preview.jpg"); }
+      .turtlebot-preview { background-image: url("assets/turtlebot-preview-3x.jpg"); }
       .xarm7-preview { background-image: url("assets/xarm7-fixed-tip-preview.jpg"); }
       .trash-robot-preview { background-image: url("assets/trash-robot-demo-preview.jpg?v=df578142"); }
       .vision-arm-preview {
@@ -797,16 +797,16 @@
           </div>
         </div>
         <a class="research-preview turtlebot-preview" href="projects/turtlebot.html" aria-label="View TurtleBot project details">
-          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/turtlebot-lap2-preview.jpg" aria-label="TurtleBot following the marked test track at 24 times the original speed" width="200" height="200">
-            <source src="assets/turtlebot-lap2-preview.mp4" type="video/mp4">
-            <img src="assets/turtlebot-lap2-preview.jpg" alt="TurtleBot following the blue tape path on the test track" width="200" height="200">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/turtlebot-preview-3x.jpg" aria-label="TurtleBot driving beside a laptop showing the test visualization, at three times the original speed" width="200" height="200">
+            <source src="assets/turtlebot-preview-3x.mp4" type="video/mp4">
+            <img src="assets/turtlebot-preview-3x.jpg" alt="TurtleBot on the test track beside the laptop visualization" width="200" height="200">
           </video>
         </a>
         <div>
           <p>
-            Used a complementary filter to estimate the TurtleBot’s yaw angle
-            and built a map from 2D LiDAR scans using point-to-point ICP.
-            Implemented a particle filter to estimate the robot’s position
+            Used a <strong>complementary filter</strong> to estimate the TurtleBot’s yaw angle
+            and built a map from 2D LiDAR scans using <strong>point-to-point ICP</strong>.
+            Implemented a <strong>particle filter</strong> to estimate the robot’s position
             and orientation within that map.
           </p>
 
@@ -846,9 +846,9 @@
           <p>
             Generated trajectories using linear interpolation and quaternion
             SLERP, then adjusted the timing of streamed joint commands to
-            smooth the motion. We tested the code by tracing straight lines,
-            <strong>rotating a lightsaber around its fixed tip</strong>, and performing a
-            vision-guided parry.
+            smooth the motion. We tested the code by <strong>tracing straight lines,
+            rotating a lightsaber around its fixed tip, and performing a
+            vision-guided parry</strong>.
           </p>
           <div class="research-links project-links">
             <a href="projects/xarm7.html">Project Details</a>
