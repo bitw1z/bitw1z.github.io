@@ -44,6 +44,8 @@
     figure { margin: 0; min-width: 0; }
     video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
     figcaption { margin-top: 8px; }
+    .final-video { width: min(100%, 330px); justify-self: end; }
+    .final-video video { aspect-ratio: 9 / 16; }
     .methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
@@ -52,6 +54,7 @@
       .intro { padding-block: 34px 26px; }
       .split, .methods { grid-template-columns: 1fr; gap: 18px; }
       .intro-layout figure { width: min(100%, 280px); }
+      .final-video { justify-self: start; }
       body { font-size: 16px; }
       .lead { font-size: 17px; }
     }
@@ -94,7 +97,7 @@
       <div class="methods">
         <div class="copy">
           <h3>Forward kinematics</h3>
-          <p>I chained the seven modified Denavit–Hartenberg transforms to compute the flange pose in the robot’s base frame. I kept the intermediate transforms so I could reuse each joint’s position and axis in the Jacobian.</p>
+          <p>I chained the seven modified Denavit–Hartenberg transforms to compute the pose of the tool flange, the mounting plate at the robot’s wrist. The attached tool tip is offset from that plate. I kept the intermediate transforms so I could reuse each joint’s position and axis in the Jacobian.</p>
         </div>
         <div class="copy">
           <h3>Geometric Jacobian</h3>
@@ -102,7 +105,7 @@
         </div>
         <div class="copy">
           <h3>Numerical inverse kinematics</h3>
-          <p>I combined the position error and a rotation-vector error into a six-dimensional pose error, then iteratively updated the joint angles. I experimented with Jacobian-transpose gradient descent early on. The final implementation uses damped least squares.</p>
+          <p>I combined position and rotation errors into a six-dimensional pose error. My first solver used Jacobian-transpose gradient descent, which took 5,576 iterations to reach the error tolerance in one tuning run. Solving IK at each waypoint made that slow convergence a bottleneck. I switched to damped least squares to get more useful joint updates in fewer iterations. Each step solves for joint changes that reduce the pose error, with damping to limit large updates near singular configurations.</p>
         </div>
       </div>
     </section>
@@ -123,10 +126,10 @@
           <p>For the parry, an operator triggered each trial and the detector returned the two 3D endpoints of the handheld light-up rod. I used their midpoint and an approach offset to define a target for the robot’s tool tip. I converted that target to a flange pose, solved IK, and sent the resulting joint target to the xArm7.</p>
           <p>The full project demo shows the setup, intermediate motions, and the final vision-guided parry trials.</p>
         </div>
-        <figure>
-          <video controls playsinline preload="none" width="480" height="480" poster="../assets/xarm7-full-parry-demo.jpg" aria-label="Full xArm7 parry project demonstration">
-            <source src="../assets/xarm7-full-parry-demo.mp4" type="video/mp4">
-            <a href="../assets/xarm7-full-parry-demo.mp4">Watch the full parry demo</a>
+        <figure class="final-video">
+          <video controls playsinline preload="none" width="720" height="1280" poster="../assets/xarm7-full-parry-demo-portrait.jpg" aria-label="Full xArm7 parry project demonstration">
+            <source src="../assets/xarm7-full-parry-demo-portrait.mp4" type="video/mp4">
+            <a href="../assets/xarm7-full-parry-demo-portrait.mp4">Watch the full parry demo</a>
           </video>
           <figcaption>Full project demo · 3 min 32 s</figcaption>
         </figure>
