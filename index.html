@@ -624,6 +624,7 @@
     .project-links { flex-wrap: wrap; gap: 12px 24px; }
     .project-heading { grid-column: 1 / -1; }
     .project-heading h3 { margin: 0 0 8px; }
+    .project-heading h3 a { color: inherit; }
     .project-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
     .project-meta .project-type { margin: 0; }
     .project-meta .project-date { white-space: nowrap; }
@@ -643,6 +644,7 @@
       }
     }
     @media (prefers-reduced-motion: reduce) {
+      .turtlebot-preview { background-image: url("assets/turtlebot-preview-3x.jpg"); }
       .xarm7-preview { background-image: url("assets/xarm7-parry-bright-preview.jpg?v=softened"); }
       .trash-robot-preview { background-image: url("assets/trash-robot-demo-preview.jpg?v=df578142"); }
       .vision-arm-preview {
@@ -786,17 +788,21 @@
         </span>
       </div>
 
-      <article class="project">
-        <div class="project-side">
-          <p class="project-type">Learning &amp; Navigation</p>
-          <span>Aug – Dec 2026</span>
+      <article class="project research-entry" id="turtlebot">
+        <div class="project-heading">
+          <h3><a href="projects/turtlebot.html">TurtleBot Mapping, Localization, and Autonomous Driving</a></h3>
+          <div class="project-side project-meta">
+            <span class="project-type">Learning &amp; Navigation</span>
+            <span class="project-date">Aug – Dec 2026</span>
+          </div>
         </div>
-
+        <a class="research-preview turtlebot-preview" href="projects/turtlebot.html" aria-label="View TurtleBot project details">
+          <video class="research-preview-video" autoplay loop muted playsinline preload="metadata" poster="assets/turtlebot-preview-3x.jpg" aria-label="TurtleBot driving around two obstacles at three times the original speed" width="200" height="200">
+            <source src="assets/turtlebot-preview-3x.mp4" type="video/mp4">
+            <img src="assets/turtlebot-preview-3x.jpg" alt="TurtleBot on the test track beside the laptop visualization" width="200" height="200">
+          </video>
+        </a>
         <div>
-          <h3>
-            TurtleBot Mapping, Localization, and Autonomous Driving
-          </h3>
-
           <p>
             Trained an MLP steering-angle predictor on features from
             a frozen pretrained ResNet using collected driving data,
@@ -808,6 +814,9 @@
             ICP with SVD-based alignment to connect LiDAR mapping,
             pose estimation, and autonomous driving.
           </p>
+          <div class="research-links project-links">
+            <a href="projects/turtlebot.html">Project Details</a>
+          </div>
         </div>
       </article>
 
@@ -868,9 +877,9 @@
           </p>
           <div class="research-links project-links">
             <a href="projects/trash-robot.html">Project Details</a>
-            <a href="projects/trash-robot.html#final-demo">Watch the Final Demo</a>
-            <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc">Onshape Gripper Design</a>
-            <a href="https://cad.onshape.com/documents/6a78779c0c0d058fbf4b2bb2/w/c7b10e94047bc856ee767166/e/83dd88910f1bb5796d9dd7c9?renderMode=0&amp;uiState=6b24b0a6ea5bb2095a2f1cc4">Onshape Robot Assembly</a>
+            <a href="projects/trash-robot.html#final-demo">Final Demo</a>
+            <a href="https://cad.onshape.com/documents/bd62c8a692a674f04187538f/w/3ba612ca119ab5214ad029b7/e/ccad49fc7697f99236342448?renderMode=0&amp;uiState=6b24a3ebd263cb239b7ad2dc">Gripper CAD</a>
+            <a href="https://cad.onshape.com/documents/6a78779c0c0d058fbf4b2bb2/w/c7b10e94047bc856ee767166/e/83dd88910f1bb5796d9dd7c9?renderMode=0&amp;uiState=6b24b0a6ea5bb2095a2f1cc4">Assembly CAD</a>
           </div>
         </div>
       </article>
