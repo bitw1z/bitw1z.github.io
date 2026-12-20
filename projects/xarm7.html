@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Jaehyuk Chang’s xArm7 project on robot kinematics, tool-tip trajectory generation, and a vision-guided parry.">
+  <meta name="description" content="Jaehyuk Chang’s xArm7 project on robot kinematics, lightsaber trajectory generation, and a vision-guided parry.">
   <title>xArm7 Robot Arm Kinematics and Control | Jaehyuk Chang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,6 +48,9 @@
     .intro-layout, .demo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .intro-layout video, .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
+    .line-demo-media { display: grid; gap: 12px; }
+    .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .motion-test { margin-top: 24px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .trajectory-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
@@ -96,7 +99,7 @@
     <div class="project-intro">
       <a class="back" href="../index.html#xarm7">Selected Projects</a>
       <h1>xArm7 Robot Arm Kinematics and Control</h1>
-      <p class="lead">Developing kinematics and trajectory control to guide the tool tip of a seven-joint robot arm.</p>
+      <p class="lead">Using kinematics and trajectory control to guide a lightsaber held by a seven-joint robot arm.</p>
       <p class="project-meta">Aug – Dec 2026</p>
     </div>
 
@@ -104,7 +107,7 @@
       <h2 id="control-challenge">The Control Challenge</h2>
       <div class="split intro-layout">
         <div class="copy">
-          <p class="lead">Given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands, we were asked to <strong>draw a straight line on a plane</strong>, <strong>change the tool’s orientation while keeping its tip in the same place</strong>, and <strong>move the arm with a trapezoidal velocity profile</strong>.</p>
+          <p class="lead">We were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands. Our tasks included <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>.</p>
           <p>Our first step was figuring out how to move the robot to a desired pose. We used the kinematics and trajectory generation we learned in class to write the motion-control code from scratch and build up to those tasks.</p>
           <p>We worked through design decisions as a team, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
           <p class="project-links">
@@ -113,11 +116,11 @@
           </p>
         </div>
         <figure>
-          <video controls muted loop playsinline preload="none" width="540" height="540" poster="../assets/xarm7-fixed-tip-orientation.jpg" aria-label="xArm7 reaching the same tool-tip position with different orientations">
+          <video controls muted loop playsinline preload="none" width="540" height="540" poster="../assets/xarm7-fixed-tip-orientation.jpg" aria-label="xArm7 bringing the lightsaber tip to the same position with different orientations">
             <source src="../assets/xarm7-fixed-tip-orientation-2x.mp4" type="video/mp4">
-            <a href="../assets/xarm7-fixed-tip-orientation-2x.mp4">Watch the tool-tip orientation demo</a>
+            <a href="../assets/xarm7-fixed-tip-orientation-2x.mp4">Watch the lightsaber orientation demo</a>
           </video>
-          <figcaption>Reaching the same tool-tip position with different orientations · 2× speed</figcaption>
+          <figcaption>Same lightsaber tip position, different orientations · 2× speed</figcaption>
         </figure>
       </div>
       <details class="api-reference">
@@ -132,7 +135,7 @@
       <div class="methods">
         <div class="copy">
           <h3>Forward kinematics</h3>
-          <p>We chained the seven modified Denavit–Hartenberg transforms to compute the pose of the end-effector frame at the robot’s wrist. The attached tool tip is offset from that frame. We kept the intermediate transforms so we could reuse each joint’s position and axis in the Jacobian.</p>
+          <p>We chained the seven modified Denavit–Hartenberg transforms to compute the pose of the end-effector frame at the robot’s wrist. We kept the intermediate transforms so we could reuse each joint’s position and axis in the Jacobian.</p>
         </div>
         <div class="copy">
           <h3>Geometric Jacobian</h3>
@@ -152,13 +155,31 @@
       </div>
     </section>
 
-    <section aria-labelledby="smooth-motion">
-      <h2 id="smooth-motion">From Waypoints to Smooth Motion</h2>
+    <section aria-labelledby="drawing-a-line">
+      <h2 id="drawing-a-line">Drawing a Line on a Plane</h2>
       <div class="split demo-layout">
         <div class="copy">
-          <p>We used linear interpolation for the tool tip’s position and implemented quaternion SLERP for its orientation. We converted each intermediate tip pose into an end-effector target using the transform between the end effector and the tool tip, then solved IK to generate a sequence of joint targets.</p>
-          <p>We first sent a series of point-to-point joint commands with different speed settings. On the robot, that produced a move–stop–move pattern. We switched to streaming joint targets with <code>servo_joints()</code> and varied the time between commands. We started with longer intervals, shortened them during the ramp-up, kept them steady in the middle, and lengthened them near the end.</p>
-          <p>Changing the timing between commands made the arm move more smoothly.</p>
+          <p>We used the 3D positions of the lightsaber as it swept through space to estimate a plane. To pick two points the robot could reach, we projected a point near the center of its workspace onto the plane, then picked two nearby points on either side. Interpolating between them gave the robot’s lightsaber tip a straight path to follow.</p>
+          <p>We wanted the arm to speed up gradually, cruise, and slow down before reaching the second point. An instantaneous jump from rest to full speed would imply unbounded acceleration in the ideal model. A trapezoidal velocity profile spreads that change over time.</p>
+        </div>
+        <div class="line-demo-media">
+          <figure class="velocity-profile">
+            <img src="../assets/xarm7-trapezoidal-velocity-profile.png" width="972" height="540" alt="Ideal trapezoidal speed profile. Speed rises linearly from zero, stays constant, then falls linearly to zero." loading="lazy">
+            <figcaption>The target speed profile for the line motion.</figcaption>
+          </figure>
+          <figure>
+            <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-line-drawing-demo.jpg" aria-label="xArm7 line-drawing demo">
+              <source src="../assets/xarm7-line-drawing-demo.mp4" type="video/mp4">
+              <a href="../assets/xarm7-line-drawing-demo.mp4">Watch the line-drawing demo</a>
+            </video>
+            <figcaption>Line-drawing test on the xArm7.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="split demo-layout motion-test">
+        <div class="copy">
+          <p>We first tried sending a series of point-to-point joint commands at different speeds. The arm paused between commands, as the initial test shows. We then used IK to get joint targets along the line and streamed them with <code>servo_joints()</code>.</p>
+          <p>We started with longer intervals between commands, shortened them as the arm sped up, held them steady in the middle, and lengthened them near the end. Changing the timing this way made the arm move more smoothly and gave us a practical way to approximate the speed ramps.</p>
         </div>
         <figure>
           <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-initial-point-to-point-motion.jpg" aria-label="Initial xArm7 test showing pauses between point-to-point moves">
@@ -241,7 +262,7 @@
       <h2 id="final-demo">Final Demo</h2>
       <div class="split">
         <div class="copy">
-          <p>For the parry, an operator triggered each trial and the detector returned the two 3D endpoints of the handheld light-up rod. I used their midpoint and an approach offset to define a target for the robot’s tool tip. I converted that target to an end-effector pose, solved IK, and sent the resulting joint target to the xArm7.</p>
+          <p>For the parry, an operator triggered each trial and the detector returned the two 3D endpoints of the handheld lightsaber. I used their midpoint and an approach offset to define a target for the tip of the robot’s lightsaber. I converted that target to an end-effector pose, solved IK, and sent the resulting joint target to the xArm7.</p>
           <p>The full project demo shows the setup, intermediate motions, and the final vision-guided parry trials.</p>
         </div>
         <figure class="final-video">
