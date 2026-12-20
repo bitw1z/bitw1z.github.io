@@ -15,6 +15,7 @@
       --blue: #235a9d;
       --line: #dce3e9;
       --paper: #fbfcfd;
+      --media-width: 280px;
       --font: "DM Sans", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -45,13 +46,13 @@
     .copy p:last-child { margin-bottom: 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-    .intro-layout, .demo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
+    .demo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, var(--media-width)); }
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-    .intro-layout video, .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
+    .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
     .plane-steps h3:not(:first-child) { margin-top: 20px; }
-    .plane-layout { grid-template-columns: minmax(0, 1fr) min(39%, 352px); }
     .plane-media { display: grid; gap: 12px; }
-    .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .profile-crop { overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
+    .profile-crop img { display: block; width: 106.97%; max-width: none; height: auto; }
     .motion-test { margin-top: 24px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
@@ -61,8 +62,8 @@
     figure { margin: 0; min-width: 0; }
     video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
     figcaption { margin-top: 8px; }
-    .final-video { width: min(100%, 330px); justify-self: end; }
-    .final-video video { aspect-ratio: 9 / 16; }
+    .demo-tasks { margin: 0; padding-inline-start: 1.25em; }
+    .demo-tasks li + li { margin-top: 5px; }
     .methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .ik-method { grid-column: 1 / -1; }
     .ik-equations { margin: 0 0 14px; padding: 10px 16px; border-left: 3px solid var(--blue); background: #eef3f8; }
@@ -76,9 +77,7 @@
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
       .split, .methods { grid-template-columns: 1fr; gap: 18px; }
-      .intro-layout figure, .demo-layout figure { width: min(100%, 280px); }
-      .plane-layout figure { width: min(100%, 352px); }
-      .final-video { justify-self: start; }
+      .demo-layout figure { width: min(100%, var(--media-width)); }
       body { font-size: 16px; }
       .lead { font-size: 17px; }
     }
@@ -108,23 +107,14 @@
 
     <section aria-labelledby="control-challenge">
       <h2 id="control-challenge">The Control Challenge</h2>
-      <div class="split intro-layout">
-        <div class="copy">
-          <p class="lead">We were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands. Our tasks were <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>!</p>
-          <p>Our first step was figuring out how to move the robot to a desired pose. We used the kinematics and trajectory generation we learned in class to write the motion-control code from scratch and build up to those tasks.</p>
-          <p>We worked through design decisions as a team, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
-          <p class="project-links">
-            <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
-            <a href="#final-demo">Jump to the full demo</a>
-          </p>
-        </div>
-        <figure>
-          <video controls muted loop playsinline preload="none" width="540" height="540" poster="../assets/xarm7-fixed-tip-orientation.jpg" aria-label="xArm7 bringing the lightsaber tip to the same position with different orientations">
-            <source src="../assets/xarm7-fixed-tip-orientation-2x.mp4" type="video/mp4">
-            <a href="../assets/xarm7-fixed-tip-orientation-2x.mp4">Watch the lightsaber orientation demo</a>
-          </video>
-          <figcaption>Same lightsaber tip position, different orientations · 2× speed</figcaption>
-        </figure>
+      <div class="copy">
+        <p class="lead">We were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands. Our tasks were <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>!</p>
+        <p>Our first step was figuring out how to move the robot to a desired pose. We used the kinematics and trajectory generation we learned in class to write the motion-control code from scratch and build up to those tasks.</p>
+        <p>We worked through design decisions as a team, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
+        <p class="project-links">
+          <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
+          <a href="#final-demo">Jump to the full demo</a>
+        </p>
       </div>
       <details class="api-reference">
         <summary>View the xArm7 API reference</summary>
@@ -160,7 +150,7 @@
 
     <section aria-labelledby="drawing-a-line">
       <h2 id="drawing-a-line">Drawing a Line on a Plane</h2>
-      <div class="split demo-layout plane-layout">
+      <div class="split demo-layout">
         <div class="copy plane-steps">
           <h3>Finding the plane</h3>
           <p>We first swept a red lightsaber across the plane we wanted the robot to draw on. The vision system tracked both ends of the lightsaber in 3D. We fitted a plane to those points to get its equation in the robot’s base frame, so we could use it directly to plan the robot’s motion.</p>
@@ -179,12 +169,14 @@
             <figcaption>Line-drawing test on the xArm7.</figcaption>
           </figure>
           <figure class="velocity-profile">
-            <img src="../assets/xarm7-trapezoidal-profile-reference.png" width="737" height="779" alt="Position, velocity, and acceleration over time for a trapezoidal velocity profile." loading="lazy">
+            <div class="profile-crop">
+              <img src="../assets/xarm7-trapezoidal-profile-reference.png" width="737" height="779" alt="Position, velocity, and acceleration over time for a trapezoidal velocity profile." loading="lazy">
+            </div>
             <figcaption>Ideal trapezoidal velocity profile. <a href="https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html">MathWorks</a></figcaption>
           </figure>
         </div>
       </div>
-      <div class="split demo-layout plane-layout motion-test">
+      <div class="split demo-layout motion-test">
         <div class="copy">
           <p>In our first test, we used <code>set_joint_targets()</code> for point-to-point commands, and the arm stopped between them. To make it move continuously along the line, we used IK to generate joint targets and streamed them with <code>servo_joints()</code>. We sent the targets farther apart in time at the start and end, and closer together in the middle, to approximate the trapezoidal speed profile.</p>
         </div>
@@ -284,16 +276,25 @@
     </section>
 
     <section aria-labelledby="final-demo">
-      <h2 id="final-demo">Final Demo</h2>
-      <div class="split">
+      <h2 id="final-demo">Final Demo: Vision-Guided Parry</h2>
+      <div class="split demo-layout">
         <div class="copy">
-          <p>For the parry, an operator triggered each trial and the detector returned the two 3D endpoints of the handheld lightsaber. I used their midpoint and an approach offset to define a target for the tip of the robot’s lightsaber. I converted that target to an end-effector pose, solved IK, and sent the resulting joint target to the xArm7.</p>
-          <p>The full project demo shows the setup, intermediate motions, and the final vision-guided parry trials.</p>
+          <p>For each parry trial, an operator triggered the motion and the vision system detected the two 3D endpoints of the handheld red lightsaber. We used their midpoint and an offset along the approach direction to set a target for the green lightsaber tip. Then we converted that target into an end-effector pose, solved IK, and sent the joint target to the xArm7.</p>
+          <h3>Tasks in the full demo</h3>
+          <ul class="demo-tasks">
+            <li><strong>Task 1 · Pick up the lightsaber.</strong> Grasp the green lightsaber and lift it into the camera’s view.</li>
+            <li><strong>Task 2 · Set up the geometry.</strong> Find the end-effector-to-tip transform and estimate the first plane from the red lightsaber sweep.</li>
+            <li><strong>Task 3 · Draw straight lines.</strong> Trace a line on each of two estimated planes.</li>
+            <li><strong>Task 4 · Rotate around a fixed tip.</strong> Turn about the local Z-axis, then combine X- and Y-axis rotations.</li>
+            <li><strong>Task 5 · Extend and retract.</strong> Move the lightsaber forward along its own axis, then back.</li>
+            <li><strong>Task 6 · Parry.</strong> Use the detected red lightsaber to guide the green one into position.</li>
+            <li><strong>Task 7 · Finish with a star.</strong> Draw a star-shaped flourish and return the arm to its home pose.</li>
+          </ul>
         </div>
-        <figure class="final-video">
-          <video controls playsinline preload="none" width="720" height="1280" poster="../assets/xarm7-full-parry-demo-portrait.jpg" aria-label="Full xArm7 parry project demonstration">
-            <source src="../assets/xarm7-full-parry-demo-portrait.mp4" type="video/mp4">
-            <a href="../assets/xarm7-full-parry-demo-portrait.mp4">Watch the full parry demo</a>
+        <figure>
+          <video controls playsinline preload="none" width="720" height="720" poster="../assets/xarm7-full-demo-square.jpg" aria-label="Full xArm7 demonstration of tasks one through seven">
+            <source src="../assets/xarm7-full-demo-square.mp4" type="video/mp4">
+            <a href="../assets/xarm7-full-demo-square.mp4">Watch the full xArm7 demo</a>
           </video>
           <figcaption>Full project demo · 3 min 32 s</figcaption>
         </figure>
