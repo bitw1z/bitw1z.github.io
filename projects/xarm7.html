@@ -109,19 +109,10 @@
 
     <section aria-labelledby="smooth-motion">
       <h2 id="smooth-motion">From Waypoints to Smooth Motion</h2>
-      <div class="split">
-        <div class="copy">
-          <p>I used linear interpolation for the tool tip’s position and implemented quaternion SLERP for its orientation. I converted each intermediate tip pose into a flange target using the flange-to-tip transform, then solved IK to generate a sequence of joint targets.</p>
-          <p>My first ramped trajectory sent a series of point-to-point joint commands with different speed settings. On the robot, that produced a move–stop–move pattern. I switched to streaming joint targets with <code>servo_joints()</code> and varied the interval between commands. I started with longer intervals, shortened them through the ramp-up, held them steady in the middle, and lengthened them near the end.</p>
-          <p>The ramps shaped the cadence of the joint commands and made the motion look smoother on the physical arm.</p>
-        </div>
-        <figure>
-          <video controls playsinline preload="none" width="480" height="480" poster="../assets/xarm7-rkd-writing-preview.jpg" aria-label="xArm7 writing RKD on paper at original speed">
-            <source src="../assets/xarm7-rkd-writing-demo.mp4" type="video/mp4">
-            <a href="../assets/xarm7-rkd-writing-demo.mp4">Watch the writing demo</a>
-          </video>
-          <figcaption>A separate tool-tip motion demo showing the xArm7 writing RKD at original speed.</figcaption>
-        </figure>
+      <div class="copy">
+        <p>I used linear interpolation for the tool tip’s position and implemented quaternion SLERP for its orientation. I converted each intermediate tip pose into a flange target using the flange-to-tip transform, then solved IK to generate a sequence of joint targets.</p>
+        <p>My first ramped trajectory sent a series of point-to-point joint commands with different speed settings. On the robot, that produced a move–stop–move pattern. I switched to streaming joint targets with <code>servo_joints()</code> and varied the interval between commands. I started with longer intervals, shortened them through the ramp-up, held them steady in the middle, and lengthened them near the end.</p>
+        <p>The ramps shaped the cadence of the joint commands and made the motion look smoother on the physical arm.</p>
       </div>
     </section>
 
