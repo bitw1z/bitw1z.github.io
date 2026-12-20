@@ -49,6 +49,8 @@
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .intro-layout video, .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
     .plane-steps h3:not(:first-child) { margin-top: 20px; }
+    .plane-layout { grid-template-columns: minmax(0, 1fr) min(39%, 352px); }
+    .plane-media { display: grid; gap: 12px; }
     .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
     .motion-test { margin-top: 24px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
@@ -75,6 +77,7 @@
       .project-intro { padding: 35px 0 28px; }
       .split, .methods { grid-template-columns: 1fr; gap: 18px; }
       .intro-layout figure, .demo-layout figure { width: min(100%, 280px); }
+      .plane-layout figure { width: min(100%, 352px); }
       .final-video { justify-self: start; }
       body { font-size: 16px; }
       .lead { font-size: 17px; }
@@ -157,33 +160,31 @@
 
     <section aria-labelledby="drawing-a-line">
       <h2 id="drawing-a-line">Drawing a Line on a Plane</h2>
-      <div class="split demo-layout">
+      <div class="split demo-layout plane-layout">
         <div class="copy plane-steps">
           <h3>Finding the plane</h3>
           <p>We first swept a red lightsaber across the plane we wanted the robot to draw on. The vision system tracked both ends of the lightsaber in 3D. We fitted a plane to those points to get its equation in the robot’s base frame, so we could use it directly to plan the robot’s motion.</p>
           <h3>How did we choose two points on the plane?</h3>
           <p>We first found the centroid of the robot’s workspace. We thought this was the safest place to start because it gave the end effector room to move in either direction. We then projected the centroid onto the plane we had estimated and used that projected point as the midpoint of the line.</p>
           <p>Next, we chose a direction perpendicular to the plane’s normal so the direction lay along the plane, then normalized it to get a unit vector. We stepped 3 cm from the center in each direction along that vector to get the two endpoints.</p>
-        </div>
-        <figure>
-          <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-line-drawing-demo.jpg?v=phases" aria-label="Sweep the red lightsaber, fit and visualize the plane, then trace a line with the xArm7">
-            <source src="../assets/xarm7-line-drawing-demo.mp4?v=phases" type="video/mp4">
-            <a href="../assets/xarm7-line-drawing-demo.mp4?v=phases">Watch the line-drawing demo</a>
-          </video>
-          <figcaption>Line-drawing test on the xArm7.</figcaption>
-        </figure>
-      </div>
-      <div class="split demo-layout motion-test">
-        <div class="copy">
           <h3>Drawing the line with a ramped trajectory</h3>
           <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We wanted the robot to start slowly, reach a steady speed, and slow down before it got to the other end. Jumping from rest to full speed in an instant would require unbounded acceleration in the ideal model. A trapezoidal velocity profile lets the speed change over time.</p>
         </div>
-        <figure class="velocity-profile">
-          <img src="../assets/xarm7-trapezoidal-profile-reference.png" width="737" height="779" alt="Position, velocity, and acceleration over time for a trapezoidal velocity profile." loading="lazy">
-          <figcaption>Ideal trapezoidal velocity profile. <a href="https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html">MathWorks</a></figcaption>
-        </figure>
+        <div class="plane-media">
+          <figure>
+            <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-line-drawing-demo.jpg?v=phases" aria-label="Sweep the red lightsaber, fit and visualize the plane, then trace a line with the xArm7">
+              <source src="../assets/xarm7-line-drawing-demo.mp4?v=phases" type="video/mp4">
+              <a href="../assets/xarm7-line-drawing-demo.mp4?v=phases">Watch the line-drawing demo</a>
+            </video>
+            <figcaption>Line-drawing test on the xArm7.</figcaption>
+          </figure>
+          <figure class="velocity-profile">
+            <img src="../assets/xarm7-trapezoidal-profile-reference.png" width="737" height="779" alt="Position, velocity, and acceleration over time for a trapezoidal velocity profile." loading="lazy">
+            <figcaption>Ideal trapezoidal velocity profile. <a href="https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html">MathWorks</a></figcaption>
+          </figure>
+        </div>
       </div>
-      <div class="split demo-layout motion-test">
+      <div class="split demo-layout plane-layout motion-test">
         <div class="copy">
           <p>In our first test, we used <code>set_joint_targets()</code> for point-to-point commands, and the arm stopped between them. To make it move continuously along the line, we used IK to generate joint targets and streamed them with <code>servo_joints()</code>. We sent the targets farther apart in time at the start and end, and closer together in the middle, to approximate the trapezoidal speed profile.</p>
         </div>
