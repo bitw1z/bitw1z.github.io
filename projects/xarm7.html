@@ -48,7 +48,7 @@
     .intro-layout, .demo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .intro-layout video, .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
-    .line-demo-media { display: grid; gap: 12px; }
+    .plane-steps h3:not(:first-child) { margin-top: 20px; }
     .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
     .motion-test { margin-top: 24px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
@@ -107,7 +107,7 @@
       <h2 id="control-challenge">The Control Challenge</h2>
       <div class="split intro-layout">
         <div class="copy">
-          <p class="lead">We were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands. Our tasks included <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>.</p>
+          <p class="lead">We were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands. Our tasks were <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>!</p>
           <p>Our first step was figuring out how to move the robot to a desired pose. We used the kinematics and trajectory generation we learned in class to write the motion-control code from scratch and build up to those tasks.</p>
           <p>We worked through design decisions as a team, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
           <p class="project-links">
@@ -135,7 +135,7 @@
       <div class="methods">
         <div class="copy">
           <h3>Forward kinematics</h3>
-          <p>We chained the seven modified Denavit–Hartenberg transforms to compute the pose of the end-effector frame at the robot’s wrist. We kept the intermediate transforms so we could reuse each joint’s position and axis in the Jacobian.</p>
+          <p>We chained the seven <strong>modified Denavit–Hartenberg (DH) transforms</strong> to compute the pose of the end-effector frame at the robot’s wrist. We kept the intermediate transforms so we could reuse each joint’s position and axis in the Jacobian.</p>
         </div>
         <div class="copy">
           <h3>Geometric Jacobian</h3>
@@ -143,7 +143,7 @@
         </div>
         <div class="copy ik-method">
           <h3>Numerical inverse kinematics</h3>
-          <p>We computed a six-dimensional error from the difference between the current and desired poses, using three position errors and a rotation vector. Our first solver used Jacobian-transpose gradient descent. At each iteration, we recomputed the pose error and used the Jacobian transpose to turn it into an update to the joint angles.</p>
+          <p>We computed a six-dimensional error from the difference between the current and desired poses, using three position errors and a rotation vector. Our first solver used <strong>Jacobian-transpose gradient descent</strong>. At each iteration, we recomputed the pose error and used the Jacobian transpose to turn it into an update to the joint angles.</p>
           <div class="ik-equations">
             <p><strong>Pose error</strong> <var>e</var> = [<var>p</var> − <var>p</var><sub>target</sub>, rotvec(<var>R</var><var>R</var><sub>target</sub><sup>T</sup>)]</p>
             <p><strong>Local motion</strong> Δ<var>x</var> ≈ <var>J</var> Δ<var>q</var></p>
@@ -158,28 +158,34 @@
     <section aria-labelledby="drawing-a-line">
       <h2 id="drawing-a-line">Drawing a Line on a Plane</h2>
       <div class="split demo-layout">
-        <div class="copy">
-          <p>We used the 3D positions of the lightsaber as it swept through space to estimate a plane. To pick two points the robot could reach, we projected a point near the center of its workspace onto the plane, then picked two nearby points on either side. Interpolating between them gave the robot’s lightsaber tip a straight path to follow.</p>
-          <p>We wanted the arm to speed up gradually, cruise, and slow down before reaching the second point. An instantaneous jump from rest to full speed would imply unbounded acceleration in the ideal model. A trapezoidal velocity profile spreads that change over time.</p>
+        <div class="copy plane-steps">
+          <h3>Finding the plane</h3>
+          <p>We first swept a red lightsaber across the plane we wanted the robot to draw on. The vision system tracked both ends of the lightsaber in 3D. We fitted a plane to those points to get its equation in the robot’s base frame, so we could use it directly to plan the robot’s motion.</p>
+          <h3>How did we choose two points on the plane?</h3>
+          <p>We first found the centroid of the robot’s workspace. We thought this was the safest place to start because it gave the end effector room to move in either direction. We then projected the centroid onto the plane we had estimated and used that projected point as the midpoint of the line.</p>
+          <p>Next, we chose a direction perpendicular to the plane’s normal so the direction lay along the plane, then normalized it to get a unit vector. We stepped 3 cm from the center in each direction along that vector to get the two endpoints.</p>
         </div>
-        <div class="line-demo-media">
-          <figure class="velocity-profile">
-            <img src="../assets/xarm7-trapezoidal-velocity-profile.png" width="972" height="540" alt="Ideal trapezoidal speed profile. Speed rises linearly from zero, stays constant, then falls linearly to zero." loading="lazy">
-            <figcaption>The target speed profile for the line motion.</figcaption>
-          </figure>
-          <figure>
-            <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-line-drawing-demo.jpg" aria-label="xArm7 line-drawing demo">
-              <source src="../assets/xarm7-line-drawing-demo.mp4" type="video/mp4">
-              <a href="../assets/xarm7-line-drawing-demo.mp4">Watch the line-drawing demo</a>
-            </video>
-            <figcaption>Line-drawing test on the xArm7.</figcaption>
-          </figure>
-        </div>
+        <figure>
+          <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-line-drawing-demo.jpg?v=phases" aria-label="Sweep the red lightsaber, fit and visualize the plane, then trace a line with the xArm7">
+            <source src="../assets/xarm7-line-drawing-demo.mp4?v=phases" type="video/mp4">
+            <a href="../assets/xarm7-line-drawing-demo.mp4?v=phases">Watch the line-drawing demo</a>
+          </video>
+          <figcaption>Line-drawing test on the xArm7.</figcaption>
+        </figure>
       </div>
       <div class="split demo-layout motion-test">
         <div class="copy">
-          <p>We first tried sending a series of point-to-point joint commands at different speeds. The arm paused between commands, as the initial test shows. We then used IK to get joint targets along the line and streamed them with <code>servo_joints()</code>.</p>
-          <p>We started with longer intervals between commands, shortened them as the arm sped up, held them steady in the middle, and lengthened them near the end. Changing the timing this way made the arm move more smoothly and gave us a practical way to approximate the speed ramps.</p>
+          <h3>Drawing the line with a ramped trajectory</h3>
+          <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We wanted the robot to start slowly, reach a steady speed, and slow down before it got to the other end. Jumping from rest to full speed in an instant would require unbounded acceleration in the ideal model. A trapezoidal velocity profile lets the speed change over time.</p>
+        </div>
+        <figure class="velocity-profile">
+          <img src="../assets/xarm7-trapezoidal-profile-reference.png" width="737" height="779" alt="Position, velocity, and acceleration over time for a trapezoidal velocity profile." loading="lazy">
+          <figcaption>Ideal trapezoidal velocity profile. <a href="https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html">MathWorks</a></figcaption>
+        </figure>
+      </div>
+      <div class="split demo-layout motion-test">
+        <div class="copy">
+          <p>In our first test, we used <code>set_joint_targets()</code> for point-to-point commands, and the arm stopped between them. To make it move continuously along the line, we used IK to generate joint targets and streamed them with <code>servo_joints()</code>. We sent the targets farther apart in time at the start and end, and closer together in the middle, to approximate the trapezoidal speed profile.</p>
         </div>
         <figure>
           <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-initial-point-to-point-motion.jpg" aria-label="Initial xArm7 test showing pauses between point-to-point moves">
@@ -256,6 +262,24 @@
         robot.servo_joints(q, velocities=[1, 1, 1, 1, 1, 1, 1])
         time.sleep(target_wait)</code></pre>
       </details>
+    </section>
+
+    <section aria-labelledby="fixed-tip-orientation">
+      <h2 id="fixed-tip-orientation">Turning the Lightsaber While Keeping Its Tip in the Same Place</h2>
+      <div class="split demo-layout">
+        <div class="copy">
+          <p>We wanted the lightsaber to turn without moving its tip. To define each target pose, we kept the tip’s 3D position fixed and changed only its rotation. For the roll test, we multiplied the starting rotation by a 25° rotation around the lightsaber’s local <var>z</var>-axis, then reversed the turn to return to the starting orientation. We also built left and right tilt targets with rotations around the local <var>x</var>- and <var>y</var>-axes.</p>
+          <p>To get the orientations between those poses, we used <strong>quaternion SLERP</strong>, or spherical linear interpolation. We converted the starting and target rotation matrices into unit quaternions, interpolated along the arc between them, and converted each result back into a rotation matrix. This gave us valid rotations at evenly spaced angular steps.</p>
+          <p>We paired each intermediate rotation with the same tip position, converted that pose into an end-effector target, and solved IK for the joint angles. That gave us a sequence of joint commands for turning the lightsaber around its tip.</p>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-lightsaber-axis-rotation.jpg" aria-label="Lightsaber rotation about the local Z-axis followed by a combined rotation about the local X- and Y-axes">
+            <source src="../assets/xarm7-lightsaber-axis-rotation.mp4" type="video/mp4">
+            <a href="../assets/xarm7-lightsaber-axis-rotation.mp4">Watch the lightsaber axis rotation demo</a>
+          </video>
+          <figcaption>Rotation about the local Z-axis, followed by a combined rotation about the local X- and Y-axes.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section aria-labelledby="final-demo">
