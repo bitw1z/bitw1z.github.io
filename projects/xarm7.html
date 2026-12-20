@@ -39,16 +39,19 @@
     .intro p:last-child, .copy p:last-child { margin-bottom: 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .intro-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
+    .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     figure { margin: 0; min-width: 0; }
     video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
     figcaption { margin-top: 8px; }
-    .methods { display: grid; gap: 22px; }
+    .methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
       .nav { min-height: 64px; }
       .intro { padding-block: 34px 26px; }
-      .split { grid-template-columns: 1fr; gap: 18px; }
+      .split, .methods { grid-template-columns: 1fr; gap: 18px; }
+      .intro-layout figure { width: min(100%, 280px); }
       body { font-size: 16px; }
       .lead { font-size: 17px; }
     }
@@ -66,47 +69,75 @@
     <div class="intro">
       <p class="meta">CMU 16-384 Robot Kinematics and Dynamics · Fall 2026</p>
       <h1>xArm7 Robot Arm Kinematics and Control</h1>
-      <p class="lead">I implemented kinematics and tool-tip motion planning for a physical seven-joint xArm7. The final demo used a camera to locate a handheld light-up rod and position the robot’s rod for a parry.</p>
-      <p><a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a></p>
-    </div>
-
-    <section aria-labelledby="parry">
-      <h2 id="parry">Vision-Guided Parry</h2>
-      <div class="split">
+      <div class="split intro-layout">
         <div class="copy">
-          <p>The camera supplied the 3D endpoints of the handheld rod. After each operator trigger, I used their midpoint to define a target for the robot’s rod, with an offset along the approach direction.</p>
-          <p>The target was expressed at the tool tip. I converted it to an end-effector pose using the calibrated transform between the flange and the tip, then solved inverse kinematics to command the seven arm joints.</p>
-          <p>The full demo includes the setup, intermediate motions, and final parry trials.</p>
+          <h2>What I Built</h2>
+          <p class="lead">Using the provided <code>xarm7_lib</code> to interface with the robot, I wrote the project’s motion-control code from scratch. I implemented forward kinematics, the geometric Jacobian, and numerical inverse kinematics, then used them to generate and execute tool-tip motions on a physical seven-joint xArm7.</p>
+          <p>This was a team capstone. We worked through design decisions together, including how to select reachable targets on a plane and how to time the servo commands.</p>
+          <p class="project-links">
+            <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
+            <a href="#final-demo">Jump to the full demo</a>
+          </p>
         </div>
         <figure>
-          <video controls playsinline preload="metadata" width="480" height="480" poster="../assets/xarm7-full-parry-demo.jpg" aria-label="Full xArm7 parry project demonstration">
-            <source src="../assets/xarm7-full-parry-demo.mp4" type="video/mp4">
-            <a href="../assets/xarm7-full-parry-demo.mp4">Download the full parry demo</a>
+          <video controls muted loop playsinline preload="none" width="480" height="480" poster="../assets/xarm7-parry-bright-preview.jpg?v=softened" aria-label="Short preview of the xArm7 parry demo">
+            <source src="../assets/xarm7-parry-bright-preview.mp4?v=softened" type="video/mp4">
+            <a href="../assets/xarm7-parry-bright-preview.mp4?v=softened">Watch the parry preview</a>
           </video>
-          <figcaption>Full project demo · 3 min 32 s</figcaption>
+          <figcaption>Vision-guided parry preview · 3× speed</figcaption>
         </figure>
+      </div>
+    </div>
+
+    <section aria-labelledby="kinematics">
+      <h2 id="kinematics">Forward Kinematics, Jacobian, and Numerical IK</h2>
+      <div class="methods">
+        <div class="copy">
+          <h3>Forward kinematics</h3>
+          <p>I chained the seven modified Denavit–Hartenberg transforms to compute the flange pose in the robot’s base frame. I kept the intermediate transforms so I could reuse each joint’s position and axis in the Jacobian.</p>
+        </div>
+        <div class="copy">
+          <h3>Geometric Jacobian</h3>
+          <p>Each joint axis gives one column of the angular Jacobian. Its cross product with the vector from that joint to the flange gives the corresponding linear contribution. Together, the 6 × 7 Jacobian maps joint rates to the flange’s linear and angular velocities.</p>
+        </div>
+        <div class="copy">
+          <h3>Numerical inverse kinematics</h3>
+          <p>I combined the position error and a rotation-vector error into a six-dimensional pose error, then iteratively updated the joint angles. I experimented with Jacobian-transpose gradient descent early on. The final implementation uses damped least squares.</p>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="implementation">
-      <h2 id="implementation">Kinematics and Trajectory Generation</h2>
+    <section aria-labelledby="smooth-motion">
+      <h2 id="smooth-motion">From Waypoints to Smooth Motion</h2>
       <div class="split">
-        <div class="methods">
-          <div class="copy">
-            <h3>Forward and inverse kinematics</h3>
-            <p>I used modified Denavit–Hartenberg transforms to compute the flange pose and a 6 × 7 geometric Jacobian to map joint velocities to end-effector velocities. The final inverse kinematics solver uses damped least squares with position and rotation-vector errors.</p>
-          </div>
-          <div class="copy">
-            <h3>Tool-tip trajectories</h3>
-            <p>For waypoint-based motions, I interpolated position linearly and orientation with quaternion SLERP. I converted each tool-tip waypoint to a flange target, solved for joint angles, and varied the time between commands to ease into and out of the motion.</p>
-          </div>
+        <div class="copy">
+          <p>I used linear interpolation for the tool tip’s position and implemented quaternion SLERP for its orientation. I converted each intermediate tip pose into a flange target using the flange-to-tip transform, then solved IK to generate a sequence of joint targets.</p>
+          <p>My first ramped trajectory sent a series of point-to-point joint commands with different speed settings. On the robot, that produced a move–stop–move pattern. I switched to streaming joint targets with <code>servo_joints()</code> and varied the interval between commands. I started with longer intervals, shortened them through the ramp-up, held them steady in the middle, and lengthened them near the end.</p>
+          <p>The ramps shaped the cadence of the joint commands and made the motion look smoother on the physical arm.</p>
         </div>
         <figure>
           <video controls playsinline preload="none" width="480" height="480" poster="../assets/xarm7-rkd-writing-preview.jpg" aria-label="xArm7 writing RKD on paper at original speed">
             <source src="../assets/xarm7-rkd-writing-demo.mp4" type="video/mp4">
-            <a href="../assets/xarm7-rkd-writing-demo.mp4">Download the writing demo</a>
+            <a href="../assets/xarm7-rkd-writing-demo.mp4">Watch the writing demo</a>
           </video>
-          <figcaption>Tool-tip motion demo · Writing RKD on paper</figcaption>
+          <figcaption>A separate tool-tip motion demo showing the xArm7 writing RKD at original speed.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="final-demo">
+      <h2 id="final-demo">Final Demo</h2>
+      <div class="split">
+        <div class="copy">
+          <p>For the parry, an operator triggered each trial and the detector returned the two 3D endpoints of the handheld light-up rod. I used their midpoint and an approach offset to define a target for the robot’s tool tip. I converted that target to a flange pose, solved IK, and sent the resulting joint target to the xArm7.</p>
+          <p>The full project demo shows the setup, intermediate motions, and the final vision-guided parry trials.</p>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" width="480" height="480" poster="../assets/xarm7-full-parry-demo.jpg" aria-label="Full xArm7 parry project demonstration">
+            <source src="../assets/xarm7-full-parry-demo.mp4" type="video/mp4">
+            <a href="../assets/xarm7-full-parry-demo.mp4">Watch the full parry demo</a>
+          </video>
+          <figcaption>Full project demo · 3 min 32 s</figcaption>
         </figure>
       </div>
     </section>
