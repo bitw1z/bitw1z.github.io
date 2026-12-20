@@ -173,7 +173,7 @@
       <div class="split demo-layout line-profile">
         <div class="copy">
           <h3>Drawing the line with a ramped trajectory</h3>
-          <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We wanted the robot to start slowly, reach a steady speed, and slow down before it got to the other end. Jumping from rest to full speed in an instant would require unbounded acceleration in the ideal model. A <strong>trapezoidal velocity profile</strong> lets the speed change over time.</p>
+          <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We also needed to decide how fast the tip should move along that path. We used a <strong>trapezoidal velocity profile</strong> so the arm could build up speed gradually, move at a steady pace through the middle of the line, and slow down before reaching the second endpoint. Giving the arm time to speed up and slow down kept the planned acceleration finite.</p>
         </div>
         <figure class="velocity-profile">
           <div class="profile-crop">
@@ -184,7 +184,7 @@
       </div>
       <div class="split demo-layout motion-test">
         <div class="copy">
-          <p>The initial problem was that the robot’s motion was too jerky. We interpolated between the two points and used <code>set_joint_targets()</code>, which caused a stop–move–stop–move pattern. Since we wanted smoother motion, we switched to <code>servo_joints()</code>. We sent the targets farther apart in time at the start and end, and closer together in the middle, to approximate the trapezoidal speed profile.</p>
+          <p>The initial problem was that the robot’s motion was too jerky. We interpolated between the two points and used <code>set_joint_targets()</code>, which caused a stop–move–stop–move pattern. Since we wanted smoother motion, we switched to <code>servo_joints()</code>. We kept the points evenly spaced along the line and changed how often we sent the joint commands. We started with a 50 ms delay, shortened it to 10 ms, kept it there through the middle, and brought it back to 50 ms near the end. This let us approximate the trapezoidal velocity profile.</p>
         </div>
         <figure>
           <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-initial-point-to-point-motion.jpg" aria-label="Initial xArm7 test showing pauses between point-to-point moves">
@@ -304,11 +304,20 @@
         </div>
         <figure>
           <video controls playsinline preload="none" width="720" height="720" poster="../assets/xarm7-full-demo-square.jpg" aria-label="Full xArm7 demonstration of tasks one through seven">
-            <source src="../assets/xarm7-full-demo-square.mp4" type="video/mp4">
-            <a href="../assets/xarm7-full-demo-square.mp4">Watch the full xArm7 demo</a>
+            <source src="../assets/xarm7-full-demo-tasks.mp4" type="video/mp4">
+            <a href="../assets/xarm7-full-demo-tasks.mp4">Watch the full xArm7 demo</a>
           </video>
-          <figcaption>Full project demo · 3 min 32 s</figcaption>
+          <figcaption>Tasks 1–7 · 3 min 32 s</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="lessons-learned">
+      <h2 id="lessons-learned">Lessons Learned</h2>
+      <div class="copy">
+        <p>I learned how to use forward and inverse kinematics to control a real robot arm. We interpolated between end-effector poses to give the lightsaber tip a smooth path, then used IK to find the joint angles along that path. In some trials, those targets brought a joint to its limit and the arm couldn’t complete the motion.</p>
+        <p>That changed how I think about planning a trajectory. I need to plan the path in <strong>end-effector space</strong> and check the entire motion in <strong>joint space</strong>. Leaving some margin at each joint limit gives the arm room to keep moving along the planned path and finish the task reliably.</p>
+        <p>Writing the class for kinematics and trajectory generation from scratch was one of the most rewarding parts of the project for me. Working with my teammates taught me to organize the code so they could follow how a target pose became a sequence of joint commands. I learned to keep the kinematics and trajectory methods separate from the steps for each task, so we could reuse the same methods when adding new motions.</p>
       </div>
     </section>
   </main>
