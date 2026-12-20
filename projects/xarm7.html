@@ -158,7 +158,7 @@
           <p>We first found the centroid of the robot’s workspace. We thought this was the safest place to start because it gave the end effector room to move in either direction. We then projected the centroid onto the plane we had estimated and used that projected point as the midpoint of the line.</p>
           <p>Next, we chose a direction perpendicular to the plane’s normal so the direction lay along the plane, then normalized it to get a unit vector. We stepped 3 cm from the center in each direction along that vector to get the two endpoints.</p>
           <h3>Drawing the line with a ramped trajectory</h3>
-          <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We wanted the robot to start slowly, reach a steady speed, and slow down before it got to the other end. Jumping from rest to full speed in an instant would require unbounded acceleration in the ideal model. A trapezoidal velocity profile lets the speed change over time.</p>
+          <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We wanted the robot to start slowly, reach a steady speed, and slow down before it got to the other end. Jumping from rest to full speed in an instant would require unbounded acceleration in the ideal model. A <strong>trapezoidal velocity profile</strong> lets the speed change over time.</p>
         </div>
         <div class="plane-media">
           <figure>
@@ -178,7 +178,7 @@
       </div>
       <div class="split demo-layout motion-test">
         <div class="copy">
-          <p>In our first test, we used <code>set_joint_targets()</code> for point-to-point commands, and the arm stopped between them. To make it move continuously along the line, we used IK to generate joint targets and streamed them with <code>servo_joints()</code>. We sent the targets farther apart in time at the start and end, and closer together in the middle, to approximate the trapezoidal speed profile.</p>
+          <p>The initial problem was that the robot’s motion was too jerky. We interpolated between the two points and used <code>set_joint_targets()</code>, which caused a stop–move–stop–move pattern. Since we wanted smoother motion, we switched to <code>servo_joints()</code>. We sent the targets farther apart in time at the start and end, and closer together in the middle, to approximate the trapezoidal speed profile.</p>
         </div>
         <figure>
           <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-initial-point-to-point-motion.jpg" aria-label="Initial xArm7 test showing pauses between point-to-point moves">
@@ -279,15 +279,17 @@
       <h2 id="final-demo">Final Demo: Vision-Guided Parry</h2>
       <div class="split demo-layout">
         <div class="copy">
-          <p>For each parry trial, an operator triggered the motion and the vision system detected the two 3D endpoints of the handheld red lightsaber. We used their midpoint and an offset along the approach direction to set a target for the green lightsaber tip. Then we converted that target into an end-effector pose, solved IK, and sent the joint target to the xArm7.</p>
+          <p>The full demo also included a stab motion, a vision-guided parry, and a star-shaped flourish. For the parry, we wanted the green lightsaber to meet the handheld red one near its middle.</p>
+          <p>We detected both 3D endpoints of the red lightsaber and averaged them to find its midpoint in the robot’s base frame. We used that point as the first contact target for the green lightsaber’s midpoint. Using the measured offset from the green lightsaber’s midpoint to its tip, we worked out the target tip pose in the robot’s base frame.</p>
+          <p>In our first test, we used the ramped trajectory to move all the way to that target, and the green lightsaber overshot the contact point. To leave some room for error, we took the direction from the green lightsaber’s starting midpoint to the red lightsaber’s midpoint and moved the target <strong>3 cm back along that direction</strong>. We converted the adjusted tip pose to an end-effector pose, solved IK, and sent the resulting joint target to the arm.</p>
           <h3>Tasks in the full demo</h3>
           <ul class="demo-tasks">
-            <li><strong>Task 1 · Pick up the lightsaber.</strong> Grasp the green lightsaber and lift it into the camera’s view.</li>
+            <li><strong>Task 1 · Pick up the lightsaber.</strong> Grasp the green lightsaber from a predefined position and lift it into the camera’s view.</li>
             <li><strong>Task 2 · Set up the geometry.</strong> Find the end-effector-to-tip transform and estimate the first plane from the red lightsaber sweep.</li>
-            <li><strong>Task 3 · Draw straight lines.</strong> Trace a line on each of two estimated planes.</li>
-            <li><strong>Task 4 · Rotate around a fixed tip.</strong> Turn about the local Z-axis, then combine X- and Y-axis rotations.</li>
-            <li><strong>Task 5 · Extend and retract.</strong> Move the lightsaber forward along its own axis, then back.</li>
-            <li><strong>Task 6 · Parry.</strong> Use the detected red lightsaber to guide the green one into position.</li>
+            <li><strong>Task 3 · Draw straight lines.</strong> Select two points on each of the two estimated planes and trace a line between them.</li>
+            <li><strong>Task 4 · Rotate around a fixed tip.</strong> Turn about the local Z-axis, then combine X- and Y-axis rotations while keeping the tip in the same place.</li>
+            <li><strong>Task 5 · Stab.</strong> At each of the two points, move the lightsaber forward along its own Z-axis and retract it.</li>
+            <li><strong>Task 6 · Parry.</strong> Use the detected midpoint of the red lightsaber as the reference for a midpoint-to-midpoint parry with the green lightsaber.</li>
             <li><strong>Task 7 · Finish with a star.</strong> Draw a star-shaped flourish and return the arm to its home pose.</li>
           </ul>
         </div>
