@@ -50,15 +50,8 @@
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
     .plane-steps h3:not(:first-child) { margin-top: 20px; }
-    .plane-media { display: grid; gap: 12px; }
     .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
-    .motion-test { margin-top: 12px; }
-    @media (min-width: 681px) {
-      .motion-test { row-gap: 8px; }
-      .motion-test .copy { grid-area: 1 / 1; align-self: end; }
-      .motion-test figure { display: grid; grid-template-rows: subgrid; grid-area: 1 / 2 / span 2; }
-      .motion-test figcaption { margin-top: 0; }
-    }
+    .line-profile, .motion-test { margin-top: 16px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .trajectory-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
@@ -68,6 +61,7 @@
     video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
     figcaption { margin-top: 8px; }
     .full-demo-layout { margin-top: 20px; grid-template-columns: minmax(0, 1fr) min(44%, 420px); }
+    .full-demo-layout figure { align-self: center; }
     .demo-tasks { margin: 0; padding-inline-start: 1.25em; }
     .demo-tasks li + li { margin-top: 5px; }
     .methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -115,8 +109,8 @@
     <section aria-labelledby="control-challenge">
       <h2 id="control-challenge">The Control Challenge</h2>
       <div class="copy">
-        <p class="lead">We were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands. Our tasks were <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>!</p>
-        <p>Our first step was figuring out how to move the robot to a desired pose. We used the kinematics and trajectory generation we learned in class to write the motion-control code from scratch and build up to those tasks.</p>
+        <p class="lead">Given a physical xArm7 and its <code>xarm7_lib</code> interface, we were asked to write our own motion-control code from scratch. Our tasks included <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>.</p>
+        <p>Our first step was figuring out how to move the robot to a desired pose. We started with kinematics, then used trajectory generation to plan how the arm would move between poses.</p>
         <p>We worked through design decisions as a team, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
         <p class="project-links">
           <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
@@ -164,22 +158,24 @@
           <h3>How did we choose two points on the plane?</h3>
           <p>We first found the centroid of the robot’s workspace. We thought this was the safest place to start because it gave the end effector room to move in either direction. We then projected the centroid onto the plane we had estimated and used that projected point as the midpoint of the line.</p>
           <p>Next, we chose a direction perpendicular to the plane’s normal so the direction lay along the plane, then normalized it to get a unit vector. We stepped 3 cm from the center in each direction along that vector to get the two endpoints.</p>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-line-drawing-demo.jpg?v=phases" aria-label="Sweep the red lightsaber, fit and visualize the plane, then trace a line with the xArm7">
+            <source src="../assets/xarm7-line-drawing-demo.mp4?v=phases" type="video/mp4">
+            <a href="../assets/xarm7-line-drawing-demo.mp4?v=phases">Watch the line-drawing demo</a>
+          </video>
+          <figcaption>Line-drawing test on the xArm7.</figcaption>
+        </figure>
+      </div>
+      <div class="split demo-layout line-profile">
+        <div class="copy">
           <h3>Drawing the line with a ramped trajectory</h3>
           <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We wanted the robot to start slowly, reach a steady speed, and slow down before it got to the other end. Jumping from rest to full speed in an instant would require unbounded acceleration in the ideal model. A <strong>trapezoidal velocity profile</strong> lets the speed change over time.</p>
         </div>
-        <div class="plane-media">
-          <figure>
-            <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-line-drawing-demo.jpg?v=phases" aria-label="Sweep the red lightsaber, fit and visualize the plane, then trace a line with the xArm7">
-              <source src="../assets/xarm7-line-drawing-demo.mp4?v=phases" type="video/mp4">
-              <a href="../assets/xarm7-line-drawing-demo.mp4?v=phases">Watch the line-drawing demo</a>
-            </video>
-            <figcaption>Line-drawing test on the xArm7.</figcaption>
-          </figure>
-          <figure class="velocity-profile">
-            <img src="../assets/xarm7-velocity-acceleration-profile.png" width="972" height="648" alt="Ideal velocity and acceleration over time. Velocity rises, holds steady, then falls to zero. Acceleration is positive, zero, then negative." loading="lazy">
-            <figcaption>Ideal velocity and acceleration for the line motion.</figcaption>
-          </figure>
-        </div>
+        <figure class="velocity-profile">
+          <img src="../assets/xarm7-velocity-acceleration-profile.png?v=1df7327" width="972" height="648" alt="Ideal velocity and acceleration over time. Velocity rises, holds steady, then falls to zero. Acceleration is positive, zero, then negative." loading="lazy">
+          <figcaption>Ideal velocity and acceleration for the line motion.</figcaption>
+        </figure>
       </div>
       <div class="split demo-layout motion-test">
         <div class="copy">
@@ -281,8 +277,9 @@
     </section>
 
     <section aria-labelledby="final-demo">
-      <h2 id="final-demo">Final Demo: Vision-Guided Parry</h2>
+      <h2 id="final-demo">Final Demo</h2>
       <div class="copy">
+        <h3>Vision-Guided Parry</h3>
         <p>The full demo also included a stab motion, a vision-guided parry, and a star-shaped flourish. For the parry, we wanted the green lightsaber to meet the handheld red one near its middle.</p>
         <p>We detected both 3D endpoints of the red lightsaber and averaged them to find its midpoint in the robot’s base frame. We used that point as the first contact target for the green lightsaber’s midpoint. Using the measured offset from the green lightsaber’s midpoint to its tip, we worked out the target tip pose in the robot’s base frame.</p>
         <p>In our first test, we used the ramped trajectory to move all the way to that target, and the green lightsaber overshot the contact point. To leave some room for error, we took the direction from the green lightsaber’s starting midpoint to the red lightsaber’s midpoint and moved the target <strong>3 cm back along that direction</strong>. We converted the adjusted tip pose to an end-effector pose, solved IK, and sent the resulting joint target to the arm.</p>
