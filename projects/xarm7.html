@@ -15,7 +15,7 @@
       --blue: #235a9d;
       --line: #dce3e9;
       --paper: #fbfcfd;
-      --media-width: 280px;
+      --media-width: 360px;
       --font: "DM Sans", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
@@ -46,12 +46,15 @@
     .copy p:last-child { margin-bottom: 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-    .demo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, var(--media-width)); }
+    .demo-layout { grid-template-columns: minmax(0, 1fr) min(40%, var(--media-width)); }
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
+    .centered-demo > figure { align-self: center; }
     .plane-steps h3:not(:first-child) { margin-top: 20px; }
-    .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
-    .line-profile, .motion-test { margin-top: 16px; }
+    .profile-crop { position: relative; aspect-ratio: 690 / 760; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
+    .profile-crop img { position: absolute; display: block; top: -1.05%; left: 0; width: 106.81%; max-width: none; height: auto; }
+    .line-profile { margin-top: 4px; }
+    .motion-test { margin-top: 16px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .trajectory-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
@@ -151,7 +154,7 @@
 
     <section aria-labelledby="drawing-a-line">
       <h2 id="drawing-a-line">Drawing a Line on a Plane</h2>
-      <div class="split demo-layout">
+      <div class="split demo-layout centered-demo">
         <div class="copy plane-steps">
           <h3>Finding the plane</h3>
           <p>We first swept a red lightsaber across the plane we wanted the robot to draw on. The vision system tracked both ends of the lightsaber in 3D. We fitted a plane to those points to get its equation in the robot’s base frame, so we could use it directly to plan the robot’s motion.</p>
@@ -173,8 +176,10 @@
           <p>We interpolated between the two endpoints to give the green lightsaber tip a straight path. We wanted the robot to start slowly, reach a steady speed, and slow down before it got to the other end. Jumping from rest to full speed in an instant would require unbounded acceleration in the ideal model. A <strong>trapezoidal velocity profile</strong> lets the speed change over time.</p>
         </div>
         <figure class="velocity-profile">
-          <img src="../assets/xarm7-velocity-acceleration-profile.png?v=1df7327" width="972" height="648" alt="Ideal velocity and acceleration over time. Velocity rises, holds steady, then falls to zero. Acceleration is positive, zero, then negative." loading="lazy">
-          <figcaption>Ideal velocity and acceleration for the line motion.</figcaption>
+          <div class="profile-crop">
+            <img src="../assets/xarm7-trapezoidal-profile-reference.png" width="737" height="779" alt="Position, velocity, and acceleration during the acceleration, constant-speed, and deceleration phases." loading="lazy">
+          </div>
+          <figcaption>Ideal trapezoidal velocity profile. <a href="https://www.mathworks.com/help/robotics/ug/design-a-trajectory-with-velocity-limits-using-a-trapezoidal-velocity-profile.html">MathWorks</a></figcaption>
         </figure>
       </div>
       <div class="split demo-layout motion-test">
@@ -260,7 +265,7 @@
 
     <section aria-labelledby="fixed-tip-orientation">
       <h2 id="fixed-tip-orientation">Turning the Lightsaber While Keeping Its Tip in the Same Place</h2>
-      <div class="split demo-layout">
+      <div class="split demo-layout centered-demo">
         <div class="copy">
           <p>We wanted the lightsaber to turn without moving its tip. To define each target pose, we kept the tip’s 3D position fixed and changed only its rotation. For the roll test, we multiplied the starting rotation by a 25° rotation around the lightsaber’s local <var>z</var>-axis, then reversed the turn to return to the starting orientation. We also built left and right tilt targets with rotations around the local <var>x</var>- and <var>y</var>-axes.</p>
           <p>To get the orientations between those poses, we used <strong>quaternion SLERP</strong>, or spherical linear interpolation. We converted the starting and target rotation matrices into unit quaternions, interpolated along the arc between them, and converted each result back into a rotation matrix. This gave us valid rotations at evenly spaced angular steps.</p>
