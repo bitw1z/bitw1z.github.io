@@ -33,14 +33,17 @@
     h2 { margin: 0 0 18px; font-size: 27px; font-weight: 600; }
     h3 { margin: 0 0 8px; font-size: 19px; }
     p { margin: 0 0 14px; }
-    .meta, figcaption { color: var(--muted); font-size: 15px; line-height: 1.6; }
-    .meta { margin-bottom: 12px; }
+    figcaption { color: var(--muted); font-size: 15px; line-height: 1.6; }
     .lead { max-width: 740px; font-size: 19px; }
     .intro p:last-child, .copy p:last-child { margin-bottom: 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
     .intro-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .robot-api { margin: 0 0 16px; }
+    .robot-api dt { margin-top: 10px; font-weight: 600; }
+    .robot-api dt code { overflow-wrap: anywhere; }
+    .robot-api dd { margin: 2px 0 0; }
     figure { margin: 0; min-width: 0; }
     video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
     figcaption { margin-top: 8px; }
@@ -70,12 +73,20 @@
 
   <main class="wrap">
     <div class="intro">
-      <p class="meta">CMU 16-384 Robot Kinematics and Dynamics · Fall 2026</p>
       <h1>xArm7 Robot Arm Kinematics and Control</h1>
       <div class="split intro-layout">
         <div class="copy">
-          <h2>What I Built</h2>
-          <p class="lead">Using the provided <code>xarm7_lib</code> to interface with the robot, I wrote the project’s motion-control code from scratch. I implemented forward kinematics, the geometric Jacobian, and numerical inverse kinematics, then used them to generate and execute tool-tip motions on a physical seven-joint xArm7.</p>
+          <h2>Starting Point</h2>
+          <p class="lead">We started with a physical xArm7 and the provided <code>xarm7_lib</code> interface for reading the arm’s state and sending joint commands. I wrote the motion-control code that turned the task goals into those commands.</p>
+          <dl class="robot-api">
+            <dt><code>robot.joint_values</code></dt>
+            <dd>Reads the measured angles of all seven joints in radians.</dd>
+            <dt><code>robot.set_joint_targets(joints, speed=None, wait=True, timeout=None)</code></dt>
+            <dd>Moves the arm to a target joint configuration along a straight path in joint space.</dd>
+            <dt><code>robot.servo_joints(joints)</code></dt>
+            <dd>Sends one joint setpoint at a time. Streaming closely spaced setpoints lets us control the path and timing of the motion.</dd>
+          </dl>
+          <p>Our tasks included moving the arm with a trapezoidal velocity profile, changing the tool’s orientation while keeping its tip at the same point, and tracing a straight line on a plane. The sections below walk through the implementation one step at a time.</p>
           <p>This was a team capstone. We worked through design decisions together, including how to select reachable targets on a plane and how to time the servo commands.</p>
           <p class="project-links">
             <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
@@ -83,11 +94,11 @@
           </p>
         </div>
         <figure>
-          <video controls muted loop playsinline preload="none" width="480" height="480" poster="../assets/xarm7-parry-bright-preview.jpg?v=softened" aria-label="Short preview of the xArm7 parry demo">
-            <source src="../assets/xarm7-parry-bright-preview.mp4?v=softened" type="video/mp4">
-            <a href="../assets/xarm7-parry-bright-preview.mp4?v=softened">Watch the parry preview</a>
+          <video controls muted loop playsinline preload="none" width="540" height="540" poster="../assets/xarm7-fixed-tip-orientation.jpg" aria-label="xArm7 reaching the same tool-tip position with different orientations">
+            <source src="../assets/xarm7-fixed-tip-orientation.mp4" type="video/mp4">
+            <a href="../assets/xarm7-fixed-tip-orientation.mp4">Watch the tool-tip orientation demo</a>
           </video>
-          <figcaption>Vision-guided parry preview · 3× speed</figcaption>
+          <figcaption>Reaching the same tool-tip position with different orientations.</figcaption>
         </figure>
       </div>
     </div>
