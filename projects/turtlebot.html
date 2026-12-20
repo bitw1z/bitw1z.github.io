@@ -38,30 +38,39 @@
     h2 { margin: 0; font-size: 27px; font-weight: 600; }
     .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
-    .yaw-copy { max-width: 760px; margin-top: 18px; }
-    .yaw-copy h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
-    .yaw-copy h3:first-child { margin-top: 0; }
+    .yaw-copy, .icp-copy { max-width: 760px; margin-top: 18px; }
+    .yaw-copy h3, .icp-copy h3, .icp-map h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
+    .yaw-copy h3:first-child, .icp-copy h3:first-child { margin-top: 0; }
     .yaw-copy p, .yaw-copy ul { margin: 0 0 14px; }
     .yaw-copy ul { padding-inline-start: 1.3em; }
     .yaw-copy li + li { margin-top: 5px; }
     .yaw-copy .yaw-equation { padding: 10px 16px; border-left: 3px solid var(--blue); background: #eef3f8; }
     .yaw-copy li .yaw-equation { margin: 6px 0 0; }
-    .yaw-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
-    .yaw-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
-    .yaw-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
+    .yaw-code, .icp-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+    .yaw-code summary, .icp-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
+    .yaw-code pre, .icp-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
     .yaw-intro, .yaw-trial-media, .yaw-comparison { display: grid; gap: 18px; align-items: start; margin-top: 20px; }
     .yaw-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
     .yaw-intro .yaw-copy, .yaw-intro .yaw-copy p:last-child { margin: 0; }
     .yaw-trial-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1.295fr); }
     .yaw-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .yaw-comparison-group { display: grid; gap: 12px; min-width: 0; }
-    .yaw-comparison-group h3 { margin: 0; font-size: 19px; }
-    .yaw-evidence figure { min-width: 0; margin: 0; }
-    .yaw-evidence img, .yaw-evidence video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
-    .yaw-evidence video { background: #151719; }
-    .yaw-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .yaw-comparison-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; min-width: 0; }
+    .yaw-comparison-group h3 { grid-column: 1 / -1; margin: 0; font-size: 19px; }
+    .yaw-evidence figure, .icp-evidence figure { min-width: 0; margin: 0; }
+    .yaw-evidence img, .yaw-evidence video, .icp-evidence img, .icp-evidence video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .yaw-evidence video, .icp-evidence video { background: #151719; }
+    .yaw-evidence figcaption, .icp-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
     .yaw-comparison figcaption { margin: 0 0 6px; }
     .yaw-comparison-note { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+    .icp-copy p, .icp-copy ol { margin: 0 0 14px; }
+    .icp-copy ol { padding-inline-start: 1.35em; }
+    .icp-copy li + li { margin-top: 5px; }
+    .icp-code pre { max-height: 25rem; overflow: auto; }
+    .icp-code a { display: inline-block; margin-top: 8px; font-size: 15px; }
+    .icp-code + .icp-copy { margin-top: 20px; }
+    .icp-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+    .icp-map h3 { margin-top: 24px; }
+    .icp-map figure { width: min(100%, 681px); }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -69,7 +78,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-intro, .yaw-trial-media, .yaw-comparison { grid-template-columns: minmax(0, 1fr); }
+      .yaw-intro, .yaw-trial-media, .yaw-comparison, .icp-videos { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -99,10 +108,12 @@
       <h2 id="yaw-estimation">Estimating Yaw with a Complementary Filter</h2>
       <div class="yaw-intro yaw-evidence">
         <div class="yaw-copy">
-          <h3>Why fuse two yaw estimates?</h3>
-          <p>We fused yaw estimates from the IMU gyroscope and wheel odometry using a <strong>complementary filter</strong>. The gyroscope measures how fast the robot turns, so integrating its readings tracks <strong>short-term changes in yaw</strong>. Over a longer run, even a small bias in the turn rate accumulates and makes the yaw estimate drift.</p>
-          <p>Wheel odometry estimates heading changes from the difference in distance traveled by the two wheels. It gives a steadier yaw estimate when the wheels maintain traction. During a slip, the encoder still reports wheel rotation, which can make odometry misestimate the turn.</p>
-          <p>Gravity provides a reference for tilt, as in the diagram. For the TurtleBot’s yaw angle, we paired the integrated gyro estimate with wheel odometry and used a tunable weight to combine their latest readings.</p>
+          <h3>What does each sensor measure?</h3>
+          <p>We used a <strong>complementary filter</strong> to fuse two estimates of the TurtleBot’s <strong>yaw</strong>, the direction it faces on the floor.</p>
+          <p><strong>Wheel odometry.</strong> Encoders measure how much each wheel rotates. We convert those rotations into travel distances, <var>Δs</var><sub>L</sub> and <var>Δs</var><sub>R</sub>. If the wheels roll without slipping, the difference in travel gives the change in yaw.</p>
+          <p class="yaw-equation"><var>Δθ</var><sub>odom</sub> = (<var>Δs</var><sub>R</sub> − <var>Δs</var><sub>L</sub>) / <var>b</var></p>
+          <p>Here, <var>b</var> is the distance between the wheels. If the right wheel rolls farther, odometry estimates a left turn. If it spins on a slippery patch, the encoder still counts that rotation and can overestimate the turn.</p>
+          <p><strong>IMU gyroscope.</strong> The gyro measures how fast the robot’s body rotates. On a flat floor, the vertical-axis rate <var>ω</var><sub>z</sub> gives a yaw change of about <var>ω</var><sub>z</sub> × <var>Δt</var> over a short interval. Even while the robot is stationary, a bias of 0.5°/s would add 10° of apparent rotation after 20 seconds.</p>
         </div>
         <figure>
           <a href="../assets/turtlebot-complementary-filter-example.webp" aria-label="View the full-size complementary filter diagram">
@@ -113,6 +124,10 @@
       </div>
 
       <div class="yaw-copy">
+        <h3>Why fuse the two estimates?</h3>
+        <p>The gyro tracks <strong>short-term changes in yaw</strong>, including quick turns during brief wheel slip, because it measures the body’s rotation directly. Wheel odometry can give a steadier <strong>longer-term estimate</strong> when the wheels have good traction and are calibrated. Over longer runs, gyro bias accumulates as drift. Sustained slip or errors in wheel calibration can also make odometry drift.</p>
+        <p>Gravity provides a reference for tilt, as in the diagram. For yaw on the TurtleBot, we used wheel odometry alongside the integrated gyro and combined their latest estimates with a tunable weight. For example, giving odometry 20% of the weight puts a 10° gyro estimate and a 15° odometry estimate at 11°. The blend reduces the influence of either source’s errors according to its weight.</p>
+
         <h3>How the filter worked</h3>
         <p>We split the estimator into three ROS 2 nodes.</p>
         <ul>
@@ -377,6 +392,261 @@ if __name__ == '__main__':
 
     <section aria-labelledby="lidar-mapping">
       <h2 id="lidar-mapping">Building a Map with Point-to-Point ICP</h2>
+      <div class="icp-copy">
+        <h3>What Is Point-to-Point ICP?</h3>
+        <p><strong>Point-to-point iterative closest point (ICP)</strong> aligns two overlapping point clouds. We used the latest 2D LiDAR scan as the source and the points already in the map as the target.</p>
+        <ol>
+          <li>Use odometry to put the new scan roughly where it belongs in the map.</li>
+          <li>Match each scan point to its nearest point in the map.</li>
+          <li>Use singular value decomposition (SVD) to find the rotation and translation that minimize the sum of squared distances between the matched points.</li>
+          <li>Apply that transform to the scan and find the matches again. Stop when the mean distance between matched points changes very little or the iteration limit is reached.</li>
+        </ol>
+        <h3>Why Do We Need It?</h3>
+        <p>Each LiDAR scan starts in the sensor’s own frame. Wheel odometry gives us a first guess for where to place it. As that estimate drifts, scans of the same wall can land in slightly different places, making the wall appear thick or doubled. ICP uses the overlap between the new scan and the map to refine that placement. We moved the robot in short steps and captured a scan after each stop so that consecutive scans would still see much of the same geometry.</p>
+        <h3><code>scan_merge.py</code></h3>
+        <p>When we pressed Enter, the node captured the next scan, converted it into points, and used the TF transform at the scan’s timestamp to place those points in the <code>odom</code> frame. It appended the points to <code>/accumulated_cloud</code>, our odometry-only baseline.</p>
+      </div>
+      <details class="icp-code">
+        <summary>View scan_merge.py</summary>
+        <pre tabindex="0"><code>"""Capture LiDAR scans on demand and merge them in the odometry frame."""
+
+import math
+import threading
+
+import numpy as np
+import rclpy
+import sensor_msgs_py.point_cloud2 as pc2
+from laser_geometry import LaserProjection
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from rclpy.time import Time
+from sensor_msgs.msg import LaserScan, PointCloud2
+from std_msgs.msg import Header
+from tf2_ros import Buffer, TransformException, TransformListener
+
+
+class PauseAndCapture(Node):
+    def __init__(self):
+        super().__init__('pause_and_capture')
+
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.laser_projector = LaserProjection()
+        self.subscription = self.create_subscription(
+            LaserScan, '/scan', self.scan_callback, qos_profile_sensor_data
+        )
+        self.pc_pub = self.create_publisher(PointCloud2, '/accumulated_cloud', 10)
+        self.accumulated_points = []
+
+        self.capture_requested = threading.Event()
+        self.latest_scan = None
+        self.transform_attempts = 0
+        self.delay_timer = self.create_timer(0.1, self.delayed_transform_lookup)
+        self.delay_timer.cancel()
+        self.input_thread = threading.Thread(target=self.key_press_listener, daemon=True)
+        self.input_thread.start()
+
+    def key_press_listener(self):
+        """Request one scan each time the operator presses Enter."""
+        while True:
+            try:
+                input('&gt;&gt; Press Enter to capture scan: ')
+            except EOFError:
+                return
+            self.capture_requested.set()
+
+    def scan_callback(self, scan_msg):
+        if self.latest_scan is not None or not self.capture_requested.is_set():
+            return
+
+        self.capture_requested.clear()
+        self.latest_scan = scan_msg
+        self.transform_attempts = 0
+        self.delay_timer.reset()
+
+    def delayed_transform_lookup(self):
+        """Give TF time to receive the pose at the LiDAR scan's timestamp."""
+        scan = self.latest_scan
+        try:
+            transform = self.tf_buffer.lookup_transform(
+                'odom', scan.header.frame_id, Time.from_msg(scan.header.stamp)
+            )
+        except TransformException as error:
+            self.transform_attempts += 1
+            if self.transform_attempts == 5:
+                self.delay_timer.cancel()
+                self.latest_scan = None
+                self.get_logger().warning(f'Scan skipped because TF was unavailable: {error}')
+            return
+
+        self.delay_timer.cancel()
+        self.latest_scan = None
+        cloud = self.laser_projector.projectLaser(scan)
+        points = self.transform_pointcloud2(cloud, transform)
+        if points:
+            self.merge_scan(points, scan.header.stamp)
+
+    def transform_pointcloud2(self, cloud_msg, transform):
+        """Apply the laser-to-odometry rotation and translation to each point."""
+        translation = transform.transform.translation
+        q = transform.transform.rotation
+        roll = math.atan2(2 * (q.w * q.x + q.y * q.z), 1 - 2 * (q.x**2 + q.y**2))
+        pitch = math.asin(max(-1.0, min(1.0, 2 * (q.w * q.y - q.z * q.x))))
+        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y**2 + q.z**2))
+
+        cr, sr = math.cos(roll), math.sin(roll)
+        cp, sp = math.cos(pitch), math.sin(pitch)
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        rx = np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]])
+        ry = np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
+        rz = np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]])
+        rotation = rz @ ry @ rx
+
+        rows = pc2.read_points(cloud_msg, field_names=('x', 'y', 'z'), skip_nans=True)
+        points = np.array([tuple(row) for row in rows], dtype=float).reshape(-1, 3)
+        offset = np.array([translation.x, translation.y, translation.z])
+        return (points @ rotation.T + offset).tolist()
+
+    def merge_scan(self, points, stamp):
+        self.accumulated_points.extend(points)
+        self.publish_cloud(self.pc_pub, self.accumulated_points, stamp)
+
+    def publish_cloud(self, publisher, points, stamp):
+        header = Header(stamp=stamp, frame_id='odom')
+        publisher.publish(pc2.create_cloud_xyz32(header, points))
+
+
+def run(node_type, args=None):
+    rclpy.init(args=args)
+    node = None
+    try:
+        node = node_type()
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()
+
+
+def main(args=None):
+    run(PauseAndCapture, args)
+
+
+if __name__ == '__main__':
+    main()
+</code></pre>
+        <a href="../assets/turtlebot-icp/scan_merge.py" download>Download scan_merge.py</a>
+      </details>
+      <div class="icp-copy">
+        <h3><code>scan_match.py</code></h3>
+        <p>This node uses the same capture and TF code from <code>scan_merge.py</code>. The first scan initializes both clouds. For each later scan, it publishes the odometry-only result and separately aligns the new points in the XY plane against the accumulated ICP cloud. It then adds the aligned points to <code>/icp_merged_cloud</code>. Both outputs use the same input scans, so we can compare what changes when we add ICP.</p>
+      </div>
+      <details class="icp-code">
+        <summary>View scan_match.py</summary>
+        <pre tabindex="0"><code>"""Compare odometry-only merging with planar point-to-point ICP."""
+
+import numpy as np
+from scipy.spatial import cKDTree
+from sensor_msgs.msg import PointCloud2
+
+if __package__:
+    from .scan_merge import PauseAndCapture as ScanMergeNode, run
+else:
+    from scan_merge import PauseAndCapture as ScanMergeNode, run
+
+
+class PauseAndCapture(ScanMergeNode):
+    def __init__(self):
+        super().__init__()
+        self.icp_pub = self.create_publisher(PointCloud2, '/icp_merged_cloud', 10)
+        self.icp_accumulated_points = []
+
+    def merge_scan(self, points, stamp):
+        # The first scan initializes both clouds. Later scans are inputs to both methods.
+        aligned_points = points
+        if self.icp_accumulated_points:
+            aligned_points = self.perform_icp(self.icp_accumulated_points, points)
+
+        super().merge_scan(points, stamp)
+        self.icp_accumulated_points.extend(aligned_points)
+        self.publish_cloud(self.icp_pub, self.icp_accumulated_points, stamp)
+
+    def perform_icp(self, previous_points, current_points, max_iterations=20, tolerance=1e-4):
+        """Align the current scan in XY while preserving Z for RViz."""
+        if len(previous_points) &lt; 2 or len(current_points) &lt; 2:
+            return current_points
+
+        source = np.array(current_points, dtype=float, copy=True)
+        source_xy = source[:, :2]
+        target_xy = np.asarray(previous_points, dtype=float)[:, :2]
+        target_tree = cKDTree(target_xy)
+        previous_error = float('inf')
+
+        for _ in range(max_iterations):
+            _, indices = target_tree.query(source_xy, k=1)
+            matched_target = target_xy[indices]
+            rotation, translation = self.svd_estimation(source_xy, matched_target)
+            source_xy = source_xy @ rotation.T + translation
+
+            mean_error = np.linalg.norm(source_xy - matched_target, axis=1).mean()
+            if abs(previous_error - mean_error) &lt; tolerance:
+                break
+            previous_error = mean_error
+
+        source[:, :2] = source_xy
+        return source.tolist()
+
+    def svd_estimation(self, source, target):
+        """Find the planar rigid transform between corresponding points."""
+        source_center = source.mean(axis=0)
+        target_center = target.mean(axis=0)
+        covariance = (source - source_center).T @ (target - target_center)
+        u, _, vh = np.linalg.svd(covariance)
+        rotation = vh.T @ u.T
+        if np.linalg.det(rotation) &lt; 0:
+            vh[-1] *= -1
+            rotation = vh.T @ u.T
+
+        translation = target_center - rotation @ source_center
+        return rotation, translation
+
+
+def main(args=None):
+    run(PauseAndCapture, args)
+
+
+if __name__ == '__main__':
+    main()
+</code></pre>
+        <a href="../assets/turtlebot-icp/scan_match.py" download>Download scan_match.py</a>
+      </details>
+      <div class="icp-videos icp-evidence">
+        <figure>
+          <video controls playsinline preload="none" width="720" height="720" poster="../assets/turtlebot-icp-driving.jpg" aria-label="TurtleBot driving around the two obstacles in the arena">
+            <source src="../assets/turtlebot-icp-driving.mp4" type="video/mp4">
+            <a href="../assets/turtlebot-icp-driving.mp4">Watch the TurtleBot Drive</a>
+          </video>
+          <figcaption>TurtleBot driving around the two obstacles in the arena.</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" width="720" height="720" poster="../assets/turtlebot-icp-rviz.jpg" aria-label="RViz screen recording of the map taking shape">
+            <source src="../assets/turtlebot-icp-rviz.mp4" type="video/mp4">
+            <a href="../assets/turtlebot-icp-rviz.mp4">Watch the Map Build in RViz</a>
+          </video>
+          <figcaption>The map taking shape in RViz as more LiDAR scans come in.</figcaption>
+        </figure>
+      </div>
+      <div class="icp-map icp-evidence">
+        <h3>Final Map</h3>
+        <figure>
+          <a href="../assets/turtlebot-icp-final-map.png" aria-label="View the full-size final occupancy map">
+            <img src="../assets/turtlebot-icp-final-map.png" width="681" height="420" alt="Occupancy map showing the arena walls and two round obstacles near the center" loading="lazy">
+          </a>
+          <figcaption>The final occupancy map shows the arena walls and the two round obstacles.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section aria-labelledby="particle-filter">
