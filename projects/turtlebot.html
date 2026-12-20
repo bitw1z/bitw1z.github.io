@@ -49,7 +49,9 @@
     .yaw-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .yaw-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .yaw-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
-    .yaw-trial-media, .yaw-plots { display: grid; gap: 18px; align-items: start; margin-top: 20px; }
+    .yaw-intro, .yaw-trial-media, .yaw-plots { display: grid; gap: 18px; align-items: start; margin-top: 20px; }
+    .yaw-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    .yaw-intro .yaw-copy, .yaw-intro .yaw-copy p:last-child { margin: 0; }
     .yaw-trial-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1.295fr); }
     .yaw-plots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .yaw-evidence figure { min-width: 0; margin: 0; }
@@ -64,7 +66,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-trial-media, .yaw-plots { grid-template-columns: minmax(0, 1fr); }
+      .yaw-intro, .yaw-trial-media, .yaw-plots { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -92,10 +94,22 @@
 
     <section aria-labelledby="yaw-estimation">
       <h2 id="yaw-estimation">Estimating Yaw with a Complementary Filter</h2>
-      <div class="yaw-copy">
-        <h3>Why fuse two yaw estimates?</h3>
-        <p>We fused yaw estimates from the IMU gyroscope and wheel odometry using a <strong>complementary filter</strong>. The gyroscope responds quickly to turns. Over time, small biases can build up as we integrate its readings. Wheel odometry estimates yaw from how far the wheels turn, so it can pick up errors when the wheels slip.</p>
+      <div class="yaw-intro yaw-evidence">
+        <div class="yaw-copy">
+          <h3>Why fuse two yaw estimates?</h3>
+          <p>We fused yaw estimates from the IMU gyroscope and wheel odometry using a <strong>complementary filter</strong>. The gyroscope measures how fast the robot turns, so integrating its readings tracks <strong>short-term changes in yaw</strong>. Over a longer run, even a small bias in the turn rate accumulates and makes the yaw estimate drift.</p>
+          <p>Wheel odometry estimates heading changes from the difference in distance traveled by the two wheels. It gives a steadier yaw estimate when the wheels maintain traction. During a slip, the encoder still reports wheel rotation, which can make odometry misestimate the turn.</p>
+          <p>Gravity provides a reference for tilt, as in the diagram. For the TurtleBot’s yaw angle, we paired the integrated gyro estimate with wheel odometry and used a tunable weight to combine their latest readings.</p>
+        </div>
+        <figure>
+          <a href="../assets/turtlebot-complementary-filter-example.webp" aria-label="View the full-size complementary filter diagram">
+            <img src="../assets/turtlebot-complementary-filter-example.webp" width="1092" height="604" alt="A tilt filter combines a low-pass accelerometer estimate with a high-pass gyroscope estimate." loading="lazy">
+          </a>
+          <figcaption>Complementary filter example for roll and pitch. The accelerometer path smooths rapid fluctuations, and the gyroscope path keeps quick angle changes and attenuates slow drift. <a href="https://www.vectornav.com/resources/inertial-navigation-primer/math-fundamentals/math-filtering">Technical reference</a></figcaption>
+        </figure>
+      </div>
 
+      <div class="yaw-copy">
         <h3>How the filter worked</h3>
         <p>We split the estimator into three ROS 2 nodes.</p>
         <ul>
