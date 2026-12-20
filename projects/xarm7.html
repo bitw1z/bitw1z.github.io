@@ -50,10 +50,10 @@
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
     .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
     .centered-demo > figure { align-self: center; }
-    .plane-steps h3:not(:first-child) { margin-top: 20px; }
+    .plane-steps h3:not(:first-child),
+    .line-profile { margin-top: 20px; }
     .profile-crop { position: relative; aspect-ratio: 690 / 760; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; }
     .profile-crop img { position: absolute; display: block; top: -1.05%; left: 0; width: 106.81%; max-width: none; height: auto; }
-    .line-profile { margin-top: 4px; }
     .motion-test { margin-top: 16px; }
     .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
@@ -267,16 +267,16 @@
       <h2 id="fixed-tip-orientation">Turning the Lightsaber While Keeping Its Tip in the Same Place</h2>
       <div class="split demo-layout centered-demo">
         <div class="copy">
-          <p>We wanted the lightsaber to turn without moving its tip. To define each target pose, we kept the tip’s 3D position fixed and changed only its rotation. For the roll test, we multiplied the starting rotation by a 25° rotation around the lightsaber’s local <var>z</var>-axis, then reversed the turn to return to the starting orientation. We also built left and right tilt targets with rotations around the local <var>x</var>- and <var>y</var>-axes.</p>
+          <p>We wanted the lightsaber to turn without moving its tip. To define each target pose, we kept the tip’s 3D position fixed and changed only its rotation. For the roll test, we multiplied the starting rotation by a 25° rotation about the lightsaber’s local Z axis, then reversed the turn to return to the starting orientation. For the left and right tilts, we combined rotations about the lightsaber’s local X and Y axes.</p>
           <p>To get the orientations between those poses, we used <strong>quaternion SLERP</strong>, or spherical linear interpolation. We converted the starting and target rotation matrices into unit quaternions, interpolated along the arc between them, and converted each result back into a rotation matrix. This gave us valid rotations at evenly spaced angular steps.</p>
           <p>We paired each intermediate rotation with the same tip position, converted that pose into an end-effector target, and solved IK for the joint angles. That gave us a sequence of joint commands for turning the lightsaber around its tip.</p>
         </div>
         <figure>
-          <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-lightsaber-axis-rotation.jpg" aria-label="Lightsaber rotation about the local Z-axis followed by a combined rotation about the local X- and Y-axes">
+          <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-lightsaber-axis-rotation.jpg" aria-label="Lightsaber rotation about the local Z axis followed by combined rotations about the local X and Y axes">
             <source src="../assets/xarm7-lightsaber-axis-rotation.mp4" type="video/mp4">
             <a href="../assets/xarm7-lightsaber-axis-rotation.mp4">Watch the lightsaber axis rotation demo</a>
           </video>
-          <figcaption>Rotation about the local Z-axis, followed by a combined rotation about the local X- and Y-axes.</figcaption>
+          <figcaption>Rotation about the local Z axis, followed by combined rotations about the local X and Y axes.</figcaption>
         </figure>
       </div>
     </section>
@@ -296,8 +296,8 @@
             <li><strong>Task 1 · Pick up the lightsaber.</strong> Grasp the green lightsaber from a predefined position and lift it into the camera’s view.</li>
             <li><strong>Task 2 · Set up the geometry.</strong> Find the end-effector-to-tip transform and estimate the first plane from the red lightsaber sweep.</li>
             <li><strong>Task 3 · Draw straight lines.</strong> Select two points on each of the two estimated planes and trace a line between them.</li>
-            <li><strong>Task 4 · Rotate around a fixed tip.</strong> Turn about the local Z-axis, then combine X- and Y-axis rotations while keeping the tip in the same place.</li>
-            <li><strong>Task 5 · Stab.</strong> At each of the two points, move the lightsaber forward along its own Z-axis and retract it.</li>
+            <li><strong>Task 4 · Rotate around a fixed tip.</strong> Turn about the local Z axis, then combine rotations about the local X and Y axes while keeping the tip in the same place.</li>
+            <li><strong>Task 5 · Stab.</strong> At each of the two points, move the lightsaber forward along its local Z axis and retract it.</li>
             <li><strong>Task 6 · Parry.</strong> Use the detected midpoint of the red lightsaber as the reference for a midpoint-to-midpoint parry with the green lightsaber.</li>
             <li><strong>Task 7 · Finish with a star.</strong> Draw a star-shaped flourish and return the arm to its home pose.</li>
           </ul>
@@ -315,9 +315,9 @@
     <section aria-labelledby="lessons-learned">
       <h2 id="lessons-learned">Lessons Learned</h2>
       <div class="copy">
-        <p>I learned how to use forward and inverse kinematics to control a real robot arm. We interpolated between end-effector poses to give the lightsaber tip a smooth path, then used IK to find the joint angles along that path. In some trials, those targets brought a joint to its limit and the arm couldn’t complete the motion.</p>
-        <p>That changed how I think about planning a trajectory. I need to plan the path in <strong>end-effector space</strong> and check the entire motion in <strong>joint space</strong>. Leaving some margin at each joint limit gives the arm room to keep moving along the planned path and finish the task reliably.</p>
-        <p>Writing the class for kinematics and trajectory generation from scratch was one of the most rewarding parts of the project for me. Working with my teammates taught me to organize the code so they could follow how a target pose became a sequence of joint commands. I learned to keep the kinematics and trajectory methods separate from the steps for each task, so we could reuse the same methods when adding new motions.</p>
+        <p>Working with a real arm showed me how powerful forward and inverse kinematics can be. We could describe the motion we wanted at the lightsaber tip and work out how the seven joints needed to move.</p>
+        <p>The most challenging part was getting the arm to finish the motion reliably. In some trials, a joint reached its limit, the arm stopped, and the task failed. We focused on getting a smooth interpolated path in <strong>end-effector space</strong> and overlooked how close the joints could get to their limits along the way. I learned that a smooth, safe trajectory requires planning the tip’s path and checking the full motion in <strong>joint space</strong>, with a margin at each joint limit.</p>
+        <p>Writing the class from scratch was also one of the most rewarding parts of the project for me. Starting with just the provided xArm7 interface, I implemented the kinematics and trajectory generation myself. Working with my teammates taught me to organize the code so they could read it easily and build on it as we added new tasks.</p>
       </div>
     </section>
   </main>
