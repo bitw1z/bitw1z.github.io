@@ -39,7 +39,7 @@
     .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .yaw-copy, .icp-copy { max-width: 760px; margin-top: 18px; }
-    .yaw-copy h3, .icp-copy h3, .icp-map h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
+    .yaw-copy h3, .icp-copy h3, .icp-results h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
     .yaw-copy h3:first-child, .icp-copy h3:first-child { margin-top: 0; }
     .yaw-copy p, .yaw-copy ul { margin: 0 0 14px; }
     .yaw-copy ul { padding-inline-start: 1.3em; }
@@ -57,8 +57,8 @@
     .yaw-comparison-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; min-width: 0; }
     .yaw-comparison-group h3 { grid-column: 1 / -1; margin: 0; font-size: 19px; }
     .yaw-evidence figure, .icp-evidence figure { min-width: 0; margin: 0; }
-    .yaw-evidence img, .yaw-evidence video, .icp-evidence img, .icp-evidence video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
-    .yaw-evidence video, .icp-evidence video { background: #151719; }
+    .yaw-evidence img, .yaw-evidence video, .icp-evidence img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .yaw-evidence video { background: #151719; }
     .yaw-evidence figcaption, .icp-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
     .yaw-comparison figcaption { margin: 0 0 6px; }
     .yaw-comparison-note { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
@@ -68,9 +68,8 @@
     .icp-code pre { max-height: 25rem; overflow: auto; }
     .icp-code a { display: inline-block; margin-top: 8px; font-size: 15px; }
     .icp-code + .icp-copy { margin-top: 20px; }
-    .icp-videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
-    .icp-map h3 { margin-top: 24px; }
-    .icp-map figure { width: min(100%, 681px); }
+    .icp-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 10px; }
+    .icp-results h3 { margin-top: 24px; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -78,7 +77,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-intro, .yaw-trial-media, .yaw-comparison, .icp-videos { grid-template-columns: minmax(0, 1fr); }
+      .yaw-intro, .yaw-trial-media, .yaw-comparison, .icp-media-grid { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -622,30 +621,22 @@ if __name__ == '__main__':
 </code></pre>
         <a href="../assets/turtlebot-icp/scan_match.py" download>Download scan_match.py</a>
       </details>
-      <div class="icp-videos icp-evidence">
-        <figure>
-          <video controls playsinline preload="none" width="720" height="720" poster="../assets/turtlebot-icp-driving.jpg" aria-label="TurtleBot driving around the two obstacles in the arena">
-            <source src="../assets/turtlebot-icp-driving.mp4" type="video/mp4">
-            <a href="../assets/turtlebot-icp-driving.mp4">Watch the TurtleBot Drive</a>
-          </video>
-          <figcaption>TurtleBot driving around the two obstacles in the arena.</figcaption>
-        </figure>
-        <figure>
-          <video controls playsinline preload="none" width="720" height="720" poster="../assets/turtlebot-icp-rviz.jpg" aria-label="RViz screen recording of the map taking shape">
-            <source src="../assets/turtlebot-icp-rviz.mp4" type="video/mp4">
-            <a href="../assets/turtlebot-icp-rviz.mp4">Watch the Map Build in RViz</a>
-          </video>
-          <figcaption>The map taking shape in RViz as more LiDAR scans come in.</figcaption>
-        </figure>
-      </div>
-      <div class="icp-map icp-evidence">
-        <h3>Final Map</h3>
-        <figure>
-          <a href="../assets/turtlebot-icp-final-map.png" aria-label="View the full-size final occupancy map">
-            <img src="../assets/turtlebot-icp-final-map.png" width="681" height="420" alt="Occupancy map showing the arena walls and two round obstacles near the center" loading="lazy">
-          </a>
-          <figcaption>The final occupancy map shows the arena walls and the two round obstacles.</figcaption>
-        </figure>
+      <div class="icp-results">
+        <h3>Scan Merge vs. Scan Match</h3>
+        <div class="icp-media-grid icp-evidence">
+          <figure>
+            <a href="../assets/turtlebot-icp-scan-merge.webp" aria-label="View the odometry-only point cloud">
+              <img src="../assets/turtlebot-icp-scan-merge.webp" width="672" height="440" alt="Red odometry-only point cloud with doubled wall traces and overlapping outlines around two round obstacles" loading="lazy">
+            </a>
+            <figcaption><strong>Scan Merge (Odometry Only).</strong> The scans leave doubled traces along the walls.</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/turtlebot-icp-scan-match.webp" aria-label="View the ICP-aligned point cloud">
+              <img src="../assets/turtlebot-icp-scan-match.webp" width="672" height="440" alt="White ICP-aligned point cloud with tighter outlines along the walls and around two round obstacles" loading="lazy">
+            </a>
+            <figcaption><strong>Scan Match (Point-to-Point ICP).</strong> The wall and obstacle outlines line up more closely.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
