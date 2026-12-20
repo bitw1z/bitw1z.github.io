@@ -24,25 +24,33 @@
     a:hover { text-decoration: underline; text-underline-offset: 4px; }
     a:focus-visible { outline: 3px solid #659be0; outline-offset: 4px; }
     .wrap { width: min(100%, 1020px); margin-inline: auto; padding-inline: 36px; }
-    header { border-bottom: 1px solid var(--line); }
-    .nav { display: flex; min-height: 80px; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
-    .brand { color: var(--ink); font-size: 22px; }
-    .intro { padding-block: 52px 32px; }
+    header { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); background: rgba(251, 252, 253, .97); }
+    .nav { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { font-size: 22px; font-weight: 400; color: var(--ink); }
+    nav { display: flex; gap: 23px; flex-wrap: wrap; }
+    nav a { font-size: 18px; color: var(--muted); }
+    .skip { position: absolute; left: 10px; top: -100px; padding: 8px; background: white; }
+    .skip:focus { top: 8px; z-index: 5; }
+    .project-intro { padding: 58px 0 35px; }
+    .back { display: inline-block; font-size: 15px; margin-bottom: 25px; }
     h1, h2, h3 { line-height: 1.25; letter-spacing: -.025em; }
-    h1 { margin: 0 0 16px; font-size: clamp(31px, 5.2vw, 44px); font-weight: 600; }
+    h1 { margin: 0 0 18px; max-width: 850px; font-size: clamp(32px, 4.5vw, 44px); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
     h2 { margin: 0 0 18px; font-size: 27px; font-weight: 600; }
     h3 { margin: 0 0 8px; font-size: 19px; }
     p { margin: 0 0 14px; }
     figcaption { color: var(--muted); font-size: 15px; line-height: 1.6; }
     .lead { max-width: 740px; font-size: 19px; }
-    .intro p:last-child, .copy p:last-child { margin-bottom: 0; }
+    .project-intro .lead { max-width: 760px; margin: 0; color: var(--muted); }
+    .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
+    .copy p:last-child { margin-bottom: 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-    .intro-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
+    .intro-layout, .demo-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); }
     .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-    .intro-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
-    .api-reference { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
-    .api-reference summary { cursor: pointer; color: var(--blue); font-weight: 500; }
+    .intro-layout video, .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
+    .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+    .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
+    .trajectory-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
     .api-reference p { margin: 10px 0; }
     .api-reference iframe { display: block; width: 100%; height: min(72vh, 660px); border: 1px solid var(--line); border-radius: 4px; }
     figure { margin: 0; min-width: 0; }
@@ -52,13 +60,18 @@
     .final-video video { aspect-ratio: 9 / 16; }
     .methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .ik-method { grid-column: 1 / -1; }
+    .ik-equations { margin: 0 0 14px; padding: 10px 16px; border-left: 3px solid var(--blue); background: #eef3f8; }
+    .ik-equations p { margin: 0; }
+    .ik-equations strong { display: inline-block; min-width: 7em; font-weight: 600; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
-      .nav { min-height: 64px; }
-      .intro { padding-block: 34px 26px; }
+      .nav { display: block; min-height: 0; padding: 15px 0; }
+      nav { gap: 15px; margin-top: 8px; }
+      nav a { font-size: 16px; }
+      .project-intro { padding: 35px 0 28px; }
       .split, .methods { grid-template-columns: 1fr; gap: 18px; }
-      .intro-layout figure { width: min(100%, 280px); }
+      .intro-layout figure, .demo-layout figure { width: min(100%, 280px); }
       .final-video { justify-self: start; }
       body { font-size: 16px; }
       .lead { font-size: 17px; }
@@ -66,22 +79,34 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header>
-    <nav class="wrap nav" aria-label="Main navigation">
+    <div class="wrap nav">
       <a class="brand" href="../index.html">Jaehyuk Chang</a>
-      <a href="../index.html#xarm7">Back to Projects</a>
-    </nav>
+      <nav aria-label="Main navigation">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#projects">Projects</a>
+        <a href="../index.html#teaching">Teaching</a>
+        <a href="../assets/Jaehyuk_Chang_CV.pdf">CV</a>
+      </nav>
+    </div>
   </header>
-
-  <main class="wrap">
-    <div class="intro">
+  <main class="wrap" id="main">
+    <div class="project-intro">
+      <a class="back" href="../index.html#xarm7">Selected Projects</a>
       <h1>xArm7 Robot Arm Kinematics and Control</h1>
-      <h2>The Control Challenge</h2>
+      <p class="lead">Developing kinematics and trajectory control to guide the tool tip of a seven-joint robot arm.</p>
+      <p class="project-meta">Aug – Dec 2026</p>
+    </div>
+
+    <section aria-labelledby="control-challenge">
+      <h2 id="control-challenge">The Control Challenge</h2>
       <div class="split intro-layout">
         <div class="copy">
-          <p class="lead">At the start of the capstone, we were given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, to read joint angles and send joint commands. Our first challenge was figuring out what to tell those seven joints to do so the tool tip would move the way we wanted.</p>
-          <p>We were asked to draw a straight line on a plane, change the tool’s orientation while keeping its tip in the same place, and move the arm with a trapezoidal velocity profile. We wrote the motion-control code from scratch, using the kinematics and trajectory generation we had learned in class.</p>
-          <p>This was a team capstone, and we worked through design decisions together, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
+          <p class="lead">Given a physical xArm7 and a basic interface, <code>xarm7_lib</code>, for reading joint angles and sending joint commands, we were asked to <strong>draw a straight line on a plane</strong>, <strong>change the tool’s orientation while keeping its tip in the same place</strong>, and <strong>move the arm with a trapezoidal velocity profile</strong>.</p>
+          <p>Our first step was figuring out how to move the robot to a desired pose. We used the kinematics and trajectory generation we learned in class to write the motion-control code from scratch and build up to those tasks.</p>
+          <p>We worked through design decisions as a team, including how to pick points on the plane that the arm could reach and how to time the servo commands so the arm moved smoothly.</p>
           <p class="project-links">
             <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
             <a href="#final-demo">Jump to the full demo</a>
@@ -100,22 +125,27 @@
         <p><a href="../assets/xarm7-robot-api-reference.pdf">Open the PDF</a></p>
         <iframe src="../assets/xarm7-robot-api-reference.pdf" title="xArm7 Robot API Reference" loading="lazy"></iframe>
       </details>
-    </div>
+    </section>
 
     <section aria-labelledby="kinematics">
       <h2 id="kinematics">Forward Kinematics, Jacobian, and Numerical IK</h2>
       <div class="methods">
         <div class="copy">
           <h3>Forward kinematics</h3>
-          <p>We chained seven modified Denavit–Hartenberg transforms to compute the wrist mounting plate’s pose from the joint angles.</p>
+          <p>We chained the seven modified Denavit–Hartenberg transforms to compute the pose of the end-effector frame at the robot’s wrist. The attached tool tip is offset from that frame. We kept the intermediate transforms so we could reuse each joint’s position and axis in the Jacobian.</p>
         </div>
         <div class="copy">
           <h3>Geometric Jacobian</h3>
-          <p>Differentiating the full forward-kinematics expression algebraically would have been cumbersome for seven joints. We built the Jacobian geometrically from each joint’s axis and position. The joint axis gives the angular contribution, and its cross product with the vector from the joint to the wrist gives the linear contribution.</p>
+          <p>Taking derivatives of the full forward kinematics equations was complicated for a seven-joint arm, so we used a geometric approach. We built the Jacobian from each joint’s axis and position. The joint axis gives the angular contribution, and its cross product with the vector from the joint to the wrist gives the linear contribution.</p>
         </div>
         <div class="copy ik-method">
           <h3>Numerical inverse kinematics</h3>
           <p>We computed a six-dimensional error from the difference between the current and desired poses, using three position errors and a rotation vector. Our first solver used Jacobian-transpose gradient descent. At each iteration, we recomputed the pose error and used the Jacobian transpose to turn it into an update to the joint angles.</p>
+          <div class="ik-equations">
+            <p><strong>Pose error</strong> <var>e</var> = [<var>p</var> − <var>p</var><sub>target</sub>, rotvec(<var>R</var><var>R</var><sub>target</sub><sup>T</sup>)]</p>
+            <p><strong>Local motion</strong> Δ<var>x</var> ≈ <var>J</var> Δ<var>q</var></p>
+            <p><strong>Joint update</strong> Δ<var>q</var> = −<var>α</var> <var>J</var><sup>T</sup><var>e</var></p>
+          </div>
           <p>With a limit of 100 iterations and a tolerance of 10<sup>−3</sup>, the solver stopped with an error norm of about 0.207. We raised the limit to 10,000 and tightened the tolerance to 10<sup>−5</sup>. We also tuned the learning rate. Large steps could overshoot and increase the error, while small steps took too long. At a learning rate of 0.05, the solver reached an error norm of 9.98 × 10<sup>−6</sup> in 5,576 iterations and returned the joint angles as soon as the error dropped below the tolerance.</p>
           <p>That many iterations made IK a bottleneck when we had to solve it at each waypoint. We switched to damped least squares to converge in fewer iterations. Each step solves for a joint update that reduces the local pose error, with damping to limit large updates near singular configurations.</p>
         </div>
@@ -124,18 +154,94 @@
 
     <section aria-labelledby="smooth-motion">
       <h2 id="smooth-motion">From Waypoints to Smooth Motion</h2>
-      <div class="copy">
-        <p>I used linear interpolation for the tool tip’s position and implemented quaternion SLERP for its orientation. I converted each intermediate tip pose into a flange target using the flange-to-tip transform, then solved IK to generate a sequence of joint targets.</p>
-        <p>My first ramped trajectory sent a series of point-to-point joint commands with different speed settings. On the robot, that produced a move–stop–move pattern. I switched to streaming joint targets with <code>servo_joints()</code> and varied the interval between commands. I started with longer intervals, shortened them through the ramp-up, held them steady in the middle, and lengthened them near the end.</p>
-        <p>The ramps shaped the cadence of the joint commands and made the motion look smoother on the physical arm.</p>
+      <div class="split demo-layout">
+        <div class="copy">
+          <p>We used linear interpolation for the tool tip’s position and implemented quaternion SLERP for its orientation. We converted each intermediate tip pose into an end-effector target using the transform between the end effector and the tool tip, then solved IK to generate a sequence of joint targets.</p>
+          <p>We first sent a series of point-to-point joint commands with different speed settings. On the robot, that produced a move–stop–move pattern. We switched to streaming joint targets with <code>servo_joints()</code> and varied the time between commands. We started with longer intervals, shortened them during the ramp-up, kept them steady in the middle, and lengthened them near the end.</p>
+          <p>Changing the timing between commands made the arm move more smoothly.</p>
+        </div>
+        <figure>
+          <video controls playsinline preload="none" width="540" height="540" poster="../assets/xarm7-initial-point-to-point-motion.jpg" aria-label="Initial xArm7 test showing pauses between point-to-point moves">
+            <source src="../assets/xarm7-initial-point-to-point-motion.mp4" type="video/mp4">
+            <a href="../assets/xarm7-initial-point-to-point-motion.mp4">Watch the initial motion test</a>
+          </video>
+          <figcaption>Initial test at original speed. The arm pauses between point-to-point moves.</figcaption>
+        </figure>
       </div>
+      <details class="trajectory-code">
+        <summary>View the ramped trajectory code</summary>
+        <pre tabindex="0" aria-label="Ramped trajectory Python code"><code>def ramped_trajectory(self,robot, robot_computator, goal_pose, color):
+    current_q = robot.joint_values
+    self.forward_kinematics(current_q)
+    ee_position = self.transform[-1][:3, 3]
+    ee_rotation = self.transform[-1][:3, :3]
+
+    # find tip to ee transform
+    H_ee_tip = robot_computator.H_ee_tip
+    H_base_tip = self.transform[-1] @ H_ee_tip
+    H_tip_ee = np.linalg.inv(H_ee_tip)
+
+    tip_start_position = H_base_tip[:3, 3]
+    tip_start_rotation = H_base_tip[:3, :3]
+
+    goal_position = goal_pose[:3, 3]
+
+    step_dist = 0.001
+    distance = np.linalg.norm(goal_position-tip_start_position)
+
+    num_steps = int(distance / step_dist)
+    num_steps = max(num_steps, 250)
+
+    linear_traj = np.linspace(tip_start_position, goal_position, num_steps)
+
+    goal_rot = goal_pose[:3, :3]
+    rotation_traj = np.array(self.slerp(tip_start_rotation, goal_rot, num_steps))
+
+    full_trajectory = []
+
+    # command the positions
+    for i in range(num_steps):
+        desired_tip_pose = np.eye(4)
+        desired_tip_pose[:3,:3] = rotation_traj[i]
+        desired_tip_pose[:3,3] = linear_traj[i]
+
+        R_ee_tip = H_ee_tip[:3, :3]
+        R_base_ee = desired_tip_pose[:3,:3] @ R_ee_tip.T 
+
+        t_ee_tip = H_ee_tip[:3, 3]
+        p_base_ee = desired_tip_pose[:3, 3] - R_base_ee @ t_ee_tip  
+
+        desired_ee_pose = np.eye(4)
+        desired_ee_pose[:3, :3] = R_base_ee
+        desired_ee_pose[:3, 3] = p_base_ee
+
+        q_current = robot.joint_values
+        q = robot_computator.inverse_kinematics(q_current, desired_ee_pose)
+
+        full_trajectory.append(q)
+
+    waits = np.ones(num_steps)
+    min_time = 0.01
+    waits = waits * min_time
+    ramp_steps = num_steps // 5
+    for i in range(ramp_steps):
+        waits[i] = -(4*min_time)*(i / (ramp_steps-1)) + min_time*5
+    for i in range(ramp_steps):
+        waits[-(i+1)] = -(4*min_time)*(i / (ramp_steps-1)) + min_time*5
+
+    for i in range(num_steps):
+        target_wait = waits[i]
+        q = full_trajectory[i]
+        robot.servo_joints(q, velocities=[1, 1, 1, 1, 1, 1, 1])
+        time.sleep(target_wait)</code></pre>
+      </details>
     </section>
 
     <section aria-labelledby="final-demo">
       <h2 id="final-demo">Final Demo</h2>
       <div class="split">
         <div class="copy">
-          <p>For the parry, an operator triggered each trial and the detector returned the two 3D endpoints of the handheld light-up rod. I used their midpoint and an approach offset to define a target for the robot’s tool tip. I converted that target to a flange pose, solved IK, and sent the resulting joint target to the xArm7.</p>
+          <p>For the parry, an operator triggered each trial and the detector returned the two 3D endpoints of the handheld light-up rod. I used their midpoint and an approach offset to define a target for the robot’s tool tip. I converted that target to an end-effector pose, solved IK, and sent the resulting joint target to the xArm7.</p>
           <p>The full project demo shows the setup, intermediate motions, and the final vision-guided parry trials.</p>
         </div>
         <figure class="final-video">
