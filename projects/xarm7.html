@@ -54,16 +54,14 @@
     .line-profile { margin-top: 20px; }
     .velocity-profile img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
     .motion-test { margin-top: 16px; }
-    .api-reference, .trajectory-code { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
-    .api-reference summary, .trajectory-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
-    .trajectory-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
+    .api-reference { margin-top: 18px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
+    .api-reference summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .api-reference p { margin: 10px 0; }
     .api-reference iframe { display: block; width: 100%; height: min(72vh, 660px); border: 1px solid var(--line); border-radius: 4px; }
     figure { margin: 0; min-width: 0; }
     video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
     figcaption { margin-top: 8px; }
-    .full-demo-layout { margin-top: 20px; grid-template-columns: minmax(0, 1fr) min(44%, 420px); }
-    .full-demo-layout figure { align-self: center; }
+    .full-demo-layout { margin-top: 20px; }
     .demo-tasks { margin: 0; padding-inline-start: 1.25em; }
     .demo-tasks li + li { margin-top: 5px; }
     .demo-timestamp { margin-inline-end: .45em; font-size: .9em; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -82,7 +80,6 @@
       .project-intro { padding: 35px 0 28px; }
       .split, .methods { grid-template-columns: 1fr; gap: 18px; }
       .demo-layout figure { width: min(100%, var(--media-width)); }
-      .full-demo-layout figure { width: min(100%, 420px); }
       body { font-size: 16px; }
       .lead { font-size: 17px; }
     }
@@ -193,73 +190,6 @@
           <figcaption>Initial test at original speed. The arm pauses between point-to-point moves.</figcaption>
         </figure>
       </div>
-      <details class="trajectory-code">
-        <summary>View the ramped trajectory code</summary>
-        <pre tabindex="0" aria-label="Ramped trajectory Python code"><code>def ramped_trajectory(self,robot, robot_computator, goal_pose, color):
-    current_q = robot.joint_values
-    self.forward_kinematics(current_q)
-    ee_position = self.transform[-1][:3, 3]
-    ee_rotation = self.transform[-1][:3, :3]
-
-    # find tip to ee transform
-    H_ee_tip = robot_computator.H_ee_tip
-    H_base_tip = self.transform[-1] @ H_ee_tip
-    H_tip_ee = np.linalg.inv(H_ee_tip)
-
-    tip_start_position = H_base_tip[:3, 3]
-    tip_start_rotation = H_base_tip[:3, :3]
-
-    goal_position = goal_pose[:3, 3]
-
-    step_dist = 0.001
-    distance = np.linalg.norm(goal_position-tip_start_position)
-
-    num_steps = int(distance / step_dist)
-    num_steps = max(num_steps, 250)
-
-    linear_traj = np.linspace(tip_start_position, goal_position, num_steps)
-
-    goal_rot = goal_pose[:3, :3]
-    rotation_traj = np.array(self.slerp(tip_start_rotation, goal_rot, num_steps))
-
-    full_trajectory = []
-
-    # command the positions
-    for i in range(num_steps):
-        desired_tip_pose = np.eye(4)
-        desired_tip_pose[:3,:3] = rotation_traj[i]
-        desired_tip_pose[:3,3] = linear_traj[i]
-
-        R_ee_tip = H_ee_tip[:3, :3]
-        R_base_ee = desired_tip_pose[:3,:3] @ R_ee_tip.T 
-
-        t_ee_tip = H_ee_tip[:3, 3]
-        p_base_ee = desired_tip_pose[:3, 3] - R_base_ee @ t_ee_tip  
-
-        desired_ee_pose = np.eye(4)
-        desired_ee_pose[:3, :3] = R_base_ee
-        desired_ee_pose[:3, 3] = p_base_ee
-
-        q_current = robot.joint_values
-        q = robot_computator.inverse_kinematics(q_current, desired_ee_pose)
-
-        full_trajectory.append(q)
-
-    waits = np.ones(num_steps)
-    min_time = 0.01
-    waits = waits * min_time
-    ramp_steps = num_steps // 5
-    for i in range(ramp_steps):
-        waits[i] = -(4*min_time)*(i / (ramp_steps-1)) + min_time*5
-    for i in range(ramp_steps):
-        waits[-(i+1)] = -(4*min_time)*(i / (ramp_steps-1)) + min_time*5
-
-    for i in range(num_steps):
-        target_wait = waits[i]
-        q = full_trajectory[i]
-        robot.servo_joints(q, velocities=[1, 1, 1, 1, 1, 1, 1])
-        time.sleep(target_wait)</code></pre>
-      </details>
     </section>
 
     <section aria-labelledby="fixed-tip-orientation">
@@ -288,7 +218,7 @@
         <p>We detected both 3D endpoints of the red lightsaber and averaged them to find its midpoint in the robot’s base frame. We used that point as the first contact target for the green lightsaber’s midpoint. Using the measured offset from the green lightsaber’s midpoint to its tip, we worked out the target tip pose in the robot’s base frame.</p>
         <p>In our first test, we used the ramped trajectory to move all the way to that target, and the green lightsaber overshot the contact point. To leave some room for error, we took the direction from the green lightsaber’s starting midpoint to the red lightsaber’s midpoint and moved the target <strong>3 cm back along that direction</strong>. We converted the adjusted tip pose to an end-effector pose, solved IK, and sent the resulting joint target to the arm.</p>
       </div>
-      <div class="split demo-layout full-demo-layout">
+      <div class="split demo-layout centered-demo full-demo-layout">
         <div class="copy">
           <h3>Tasks in the full demo</h3>
           <ul class="demo-tasks">
