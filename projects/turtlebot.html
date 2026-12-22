@@ -49,19 +49,11 @@
     .yaw-code, .icp-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .yaw-code summary, .icp-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .yaw-code pre, .icp-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
-    .yaw-intro, .yaw-trial-media, .yaw-comparison { display: grid; gap: 18px; align-items: start; margin-top: 20px; }
-    .yaw-intro { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-    .yaw-intro .yaw-copy, .yaw-intro .yaw-copy p:last-child { margin: 0; }
-    .yaw-trial-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1.295fr); }
-    .yaw-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .yaw-comparison-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; min-width: 0; }
-    .yaw-comparison-group h3 { grid-column: 1 / -1; margin: 0; font-size: 19px; }
-    .yaw-evidence figure, .icp-evidence figure { min-width: 0; margin: 0; }
-    .yaw-evidence img, .yaw-evidence video, .icp-evidence img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
-    .yaw-evidence video { background: #151719; }
-    .yaw-evidence figcaption, .icp-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
-    .yaw-comparison figcaption { margin: 0 0 6px; }
-    .yaw-comparison-note { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+    .yaw-trial { width: min(100%, 420px); margin: 20px 0 0; }
+    .icp-evidence figure { min-width: 0; margin: 0; }
+    .yaw-trial video, .icp-evidence img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .yaw-trial video { background: #151719; }
+    .yaw-trial figcaption, .icp-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
     .icp-copy p, .icp-copy ol { margin: 0 0 14px; }
     .icp-copy ol { padding-inline-start: 1.35em; }
     .icp-copy li + li { margin-top: 5px; }
@@ -77,7 +69,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-intro, .yaw-trial-media, .yaw-comparison, .icp-media-grid { grid-template-columns: minmax(0, 1fr); }
+      .icp-media-grid { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -105,27 +97,16 @@
 
     <section aria-labelledby="yaw-estimation">
       <h2 id="yaw-estimation">Estimating Yaw with a Complementary Filter</h2>
-      <div class="yaw-intro yaw-evidence">
-        <div class="yaw-copy">
-          <h3>What does each sensor measure?</h3>
-          <p>We used a <strong>complementary filter</strong> to fuse two estimates of the TurtleBot’s <strong>yaw</strong>, the direction it faces on the floor.</p>
-          <p><strong>Wheel odometry.</strong> Encoders measure how much each wheel rotates. We convert those rotations into travel distances, <var>Δs</var><sub>L</sub> and <var>Δs</var><sub>R</sub>. If the wheels roll without slipping, the difference in travel gives the change in yaw.</p>
-          <p class="yaw-equation"><var>Δθ</var><sub>odom</sub> = (<var>Δs</var><sub>R</sub> − <var>Δs</var><sub>L</sub>) / <var>b</var></p>
-          <p>Here, <var>b</var> is the distance between the wheels. If the right wheel rolls farther, odometry estimates a left turn. If it spins on a slippery patch, the encoder still counts that rotation and can overestimate the turn.</p>
-          <p><strong>IMU gyroscope.</strong> The gyro measures how fast the robot’s body rotates. On a flat floor, the vertical-axis rate <var>ω</var><sub>z</sub> gives a yaw change of about <var>ω</var><sub>z</sub> × <var>Δt</var> over a short interval. Even while the robot is stationary, a bias of 0.5°/s would add 10° of apparent rotation after 20 seconds.</p>
-        </div>
-        <figure>
-          <a href="../assets/turtlebot-complementary-filter-example.webp" aria-label="View the full-size complementary filter diagram">
-            <img src="../assets/turtlebot-complementary-filter-example.webp" width="1092" height="604" alt="A tilt filter combines a low-pass accelerometer estimate with a high-pass gyroscope estimate." loading="lazy">
-          </a>
-          <figcaption>Complementary filter example for roll and pitch. The accelerometer path smooths rapid fluctuations, and the gyroscope path keeps quick angle changes and attenuates slow drift. <a href="https://www.vectornav.com/resources/inertial-navigation-primer/math-fundamentals/math-filtering">Technical reference</a></figcaption>
-        </figure>
-      </div>
-
       <div class="yaw-copy">
+        <h3>Every sensor has limits</h3>
+        <p>Sensor readings help a robot understand how it moves, and each sensor has its own strengths and sources of error. We implemented two ways to estimate the TurtleBot’s <strong>yaw</strong>, the direction it faces on the floor, using the IMU gyroscope and wheel encoders. We then fused the two estimates with a <strong>complementary filter</strong> and compared all three to see what combining the sensors could improve.</p>
+        <p><strong>Wheel odometry.</strong> Encoders measure how much each wheel rotates. We convert those rotations into travel distances, <var>Δs</var><sub>L</sub> and <var>Δs</var><sub>R</sub>. If the wheels roll without slipping, the difference in travel gives the change in yaw.</p>
+        <p class="yaw-equation"><var>Δθ</var><sub>odom</sub> = (<var>Δs</var><sub>R</sub> − <var>Δs</var><sub>L</sub>) / <var>b</var></p>
+        <p>Here, <var>b</var> is the distance between the wheels. If the right wheel rolls farther, odometry estimates a left turn. If it spins on a slippery patch, the encoder still counts that rotation and can overestimate the turn.</p>
+        <p><strong>IMU gyroscope.</strong> The gyro measures how fast the robot’s body rotates. On a flat floor, the vertical-axis rate <var>ω</var><sub>z</sub> gives a yaw change of about <var>ω</var><sub>z</sub> × <var>Δt</var> over a short interval. We add up these small angle changes to estimate yaw. A small bias in the gyro reading introduces an angle error at each step. As we keep integrating, these errors accumulate and the yaw estimate drifts.</p>
+
         <h3>Why fuse the two estimates?</h3>
-        <p>The gyro tracks <strong>short-term changes in yaw</strong>, including quick turns during brief wheel slip, because it measures the body’s rotation directly. Wheel odometry can give a steadier <strong>longer-term estimate</strong> when the wheels have good traction and are calibrated. Over longer runs, gyro bias accumulates as drift. Sustained slip or errors in wheel calibration can also make odometry drift.</p>
-        <p>Gravity provides a reference for tilt, as in the diagram. For yaw on the TurtleBot, we used wheel odometry alongside the integrated gyro and combined their latest estimates with a tunable weight. For example, giving odometry 20% of the weight puts a 10° gyro estimate and a 15° odometry estimate at 11°. The blend reduces the influence of either source’s errors according to its weight.</p>
+        <p>The IMU gyroscope measures the robot’s rotation directly, so it can track <strong>short-term changes in yaw</strong> accurately, even during brief wheel slip. Wheel odometry can give a steadier <strong>longer-term yaw estimate</strong> when the wheels have good traction. We combined these strengths to track quick turns and reduce the effect of accumulated gyro drift on the yaw estimate.</p>
 
         <h3>How the filter worked</h3>
         <p>We split the estimator into three ROS 2 nodes.</p>
@@ -141,8 +122,8 @@
         <p>Increasing <var>α</var> gives the IMU more weight. The result is wrapped to the range −π to π.</p>
 
         <h3>How we tuned <var>α</var></h3>
-        <p>We lined up the TurtleBot with a wall and treated that heading as zero for each trial. We turned it five full rotations counterclockwise and five clockwise, then lined it up with the same wall. We recorded the IMU, odometry, and fused yaw at the start and finish. Since the robot ended in the same physical orientation, the expected change was zero.</p>
-        <p>We ran three trials each at <var>α</var> = 0.5, 0.1, and 0.02. We chose <strong><var>α</var> = 0.1</strong> because it gave the smallest mean absolute change in fused yaw, about <strong>0.018 rad (1.0°)</strong>.</p>
+        <p>We lined up the TurtleBot with a wall and treated that heading as zero for each trial. We turned it five full rotations counterclockwise and five clockwise, then lined it up with the same wall. We used <code>rqt_plot</code> to record the IMU, odometry, and fused yaw estimates at the start and finish. Since the robot ended in the same physical orientation, the expected change in yaw was zero.</p>
+        <p>We tested <var>α</var> = 0.5, 0.98, and 0.75. The fused yaw estimate was most stable at <strong><var>α</var> = 0.98</strong>.</p>
         <h3>ROS 2 node code</h3>
         <p>The fusion code below shows the <var>α</var> = 0.5 setting.</p>
       </div>
@@ -337,56 +318,13 @@ if __name__ == '__main__':
     main()
 </code></pre>
       </details>
-      <div class="yaw-evidence">
-        <div class="yaw-trial-media">
-          <figure>
-            <video controls playsinline preload="none" width="640" height="640" poster="../assets/turtlebot-yaw-trial.jpg" aria-label="TurtleBot turning in place during a yaw filter trial">
-              <source src="../assets/turtlebot-yaw-trial.mp4" type="video/mp4">
-              <a href="../assets/turtlebot-yaw-trial.mp4">Watch the yaw trial</a>
-            </video>
-            <figcaption>TurtleBot rotation trial.</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/turtlebot-yaw-trial-data.webp" aria-label="View the full-size yaw trial data">
-              <img src="../assets/turtlebot-yaw-trial-data.webp" width="1238" height="956" alt="Spreadsheet of starting and final odometry, IMU, and fused yaw readings for three trials at each filter weight" loading="lazy">
-            </a>
-            <figcaption>Trial data and mean return error for each <var>α</var>.</figcaption>
-          </figure>
-        </div>
-        <div class="yaw-comparison">
-          <div class="yaw-comparison-group" role="group" aria-labelledby="yaw-alpha-0-5">
-            <h3 id="yaw-alpha-0-5"><var>α</var> = 0.5</h3>
-            <figure>
-              <figcaption>Start</figcaption>
-              <a href="../assets/turtlebot-yaw-alpha-0-5-start.webp" aria-label="View the full-size start plot for alpha 0.5">
-                <img src="../assets/turtlebot-yaw-alpha-0-5-start.webp" width="640" height="610" alt="Initial yaw estimates from the IMU, odometry, and fusion node at alpha 0.5" loading="lazy">
-              </a>
-            </figure>
-            <figure>
-              <figcaption>Final</figcaption>
-              <a href="../assets/turtlebot-yaw-alpha-0-5-final.webp" aria-label="View the full-size final plot for alpha 0.5">
-                <img src="../assets/turtlebot-yaw-alpha-0-5-final.webp" width="640" height="610" alt="Final yaw estimates from the IMU, odometry, and fusion node at alpha 0.5" loading="lazy">
-              </a>
-            </figure>
-          </div>
-          <div class="yaw-comparison-group" role="group" aria-labelledby="yaw-alpha-0-1">
-            <h3 id="yaw-alpha-0-1"><var>α</var> = 0.1</h3>
-            <figure>
-              <figcaption>Start</figcaption>
-              <a href="../assets/turtlebot-yaw-alpha-0-1-start.webp" aria-label="View the full-size start plot for alpha 0.1">
-                <img src="../assets/turtlebot-yaw-alpha-0-1-start.webp" width="640" height="610" alt="Initial yaw estimates from the IMU, odometry, and fusion node at alpha 0.1" loading="lazy">
-              </a>
-            </figure>
-            <figure>
-              <figcaption>Final</figcaption>
-              <a href="../assets/turtlebot-yaw-alpha-0-1-final.webp" aria-label="View the full-size final plot for alpha 0.1">
-                <img src="../assets/turtlebot-yaw-alpha-0-1-final.webp" width="640" height="610" alt="Final yaw estimates from the IMU, odometry, and fusion node at alpha 0.1" loading="lazy">
-              </a>
-            </figure>
-          </div>
-        </div>
-        <p class="yaw-comparison-note">The plots retain their original axis ranges.</p>
-      </div>
+      <figure class="yaw-trial">
+        <video controls playsinline preload="none" width="640" height="640" poster="../assets/turtlebot-yaw-rotation-trial.jpg" aria-label="TurtleBot turning in place during a yaw filter trial">
+          <source src="../assets/turtlebot-yaw-rotation-trial.mp4" type="video/mp4">
+          <a href="../assets/turtlebot-yaw-rotation-trial.mp4">Watch the yaw trial</a>
+        </video>
+        <figcaption>TurtleBot rotation trial.</figcaption>
+      </figure>
     </section>
 
     <section aria-labelledby="lidar-mapping">
