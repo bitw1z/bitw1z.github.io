@@ -735,14 +735,8 @@ if __name__ == '__main__':
     <section aria-labelledby="learned-steering">
       <h2 id="learned-steering">Learning to Steer from Camera Images</h2>
       <div class="mapping-copy">
-        <h3>Data Collection</h3>
-        <p>We drove the TurtleBot around the blue track twice clockwise and twice counterclockwise. We matched each camera frame to the closest steering command by timestamp, then smoothed the angular velocity labels to soften the jumps between keyboard commands.</p>
-
-        <h3>Model and Training</h3>
-        <p>We initialized <strong>ResNet-18</strong> with ImageNet weights and replaced its classifier with a custom <strong>MLP</strong>. The MLP takes the 512 features from ResNet-18 and passes them through a 256-unit layer, ReLU, and 10% dropout. A final linear layer predicts one steering command, the robot’s angular velocity.</p>
-
         <h3>Autonomous Driving</h3>
-        <p>We deployed the trained model in a ROS 2 node that turned live camera images into steering commands while holding forward speed constant. The TurtleBot completed <strong>one full autonomous lap</strong> without manual intervention.</p>
+        <p>The TurtleBot completed <strong>one full autonomous lap</strong> without manual intervention. We deployed the trained model in a ROS 2 node that turned live camera images into steering commands while holding forward speed constant.</p>
       </div>
       <div class="mapping-evidence">
         <figure>
@@ -752,6 +746,23 @@ if __name__ == '__main__':
           </video>
           <figcaption>One full autonomous lap on the blue track.</figcaption>
         </figure>
+      </div>
+      <div class="mapping-copy">
+        <h3>Data Collection</h3>
+        <p>We drove the TurtleBot around the blue track twice clockwise and twice counterclockwise. We matched each camera frame to the closest steering command by timestamp, then smoothed the angular velocity labels to soften the jumps between keyboard commands.</p>
+      </div>
+      <div class="mapping-evidence">
+        <figure>
+          <div class="mapping-media-grid">
+            <img src="../assets/turtlebot-steering-frame-1.webp" width="320" height="240" alt="Onboard camera frame with blue track markings centered in the foreground" loading="lazy">
+            <img src="../assets/turtlebot-steering-frame-2.webp" width="320" height="240" alt="Onboard camera frame with blue track markings entering from the left" loading="lazy">
+          </div>
+          <figcaption>Example frames from the TurtleBot’s camera during manual driving.</figcaption>
+        </figure>
+      </div>
+      <div class="mapping-copy">
+        <h3>Model and Training</h3>
+        <p>We initialized <strong>ResNet-18</strong> with ImageNet weights and replaced its classifier with a custom <strong>MLP</strong>. The MLP takes the 512 features from ResNet-18 and passes them through a 256-unit layer, ReLU, and 10% dropout. A final linear layer predicts one steering command, the robot’s angular velocity.</p>
       </div>
     </section>
   </main>
