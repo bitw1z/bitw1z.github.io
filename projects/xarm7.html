@@ -61,7 +61,7 @@
     figure { margin: 0; min-width: 0; }
     video { display: block; width: 100%; aspect-ratio: 1; background: #151719; border-radius: 6px; }
     figcaption { margin-top: 8px; }
-    .full-demo-layout { margin-top: 20px; }
+    .full-demo-layout { margin-top: 20px; grid-template-columns: minmax(0, 1fr) min(44%, 420px); }
     .demo-tasks { margin: 0; padding-inline-start: 1.25em; }
     .demo-tasks li + li { margin-top: 5px; }
     .demo-timestamp { margin-inline-end: .45em; font-size: .9em; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -80,6 +80,7 @@
       .project-intro { padding: 35px 0 28px; }
       .split, .methods { grid-template-columns: 1fr; gap: 18px; }
       .demo-layout figure { width: min(100%, var(--media-width)); }
+      .full-demo-layout figure { width: min(100%, 420px); }
       body { font-size: 16px; }
       .lead { font-size: 17px; }
     }
