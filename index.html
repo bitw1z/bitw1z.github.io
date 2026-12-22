@@ -738,6 +738,7 @@
         <div>
           <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a> <span class="submission-note">(Co-second author · Submitted to IEEE ICRA 2027)</span></h3>
           <p class="research-summary">GIST uses auxiliary Gaussian-mixture subgoal prediction during training to shape visual representations for end-to-end manipulation. The auxiliary head is removed at deployment, so the policy acts without a high-level predictor or subgoal input. Subgoal supervision improves real-world full-task success by <strong>33.3 percentage points</strong> over the same policy trained without the auxiliary loss.</p>
+          <p class="research-summary">In the research leading to GIST, I tested an earlier two-mode hierarchical policy combining ArticuBot and GROOT on No-STOP RLBench. I ran a range of RLBench experiments to identify where that policy struggled, including tests with language instructions, 4D RoPE, hyper-delta variants, weighted cross-attention, and a 50/50 mix of ground-truth subgoals and predictions from the high-level policy.</p>
           <div class="research-links">
             <a href="https://gist-implicit-subgoal.github.io/">Project website</a>
             <a href="https://gist-implicit-subgoal.github.io/assets/GIST.pdf">Paper</a>
@@ -754,9 +755,8 @@
           <span class="preview-task-label" id="no-stop-task-label">SweepToDustpan</span>
         </a>
         <div>
-          <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Evaluating Manipulation Policies Without Artificial Pauses</a></h3>
-          <p class="research-summary">I independently developed No-STOP RLBench, a benchmark for evaluating manipulation policies on demonstrations without artificial pauses. I designed and ran the policy comparisons. On SweepToDustpan, pairing RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy increased success from <strong>28% to 48%</strong> relative to the motion-planning baseline.</p>
-          <p class="research-summary">Before our research shifted to GIST, I used No-STOP RLBench to test a two-mode hierarchical policy built on ArticuBot and GROOT. I ran a range of experiments, including language instructions, 4D RoPE, hyper-delta variants, weighted cross-attention, and a 50/50 mix of ground-truth and high-level-predicted subgoals, to identify where the policy struggled on RLBench.</p>
+          <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Evaluating Manipulation Policies Without Artificial Pauses</a> <span class="submission-note">(Independent Research Project)</span></h3>
+          <p class="research-summary">No-STOP RLBench removes artificial pauses from demonstrations to study the limitations of keyframe-based manipulation. Combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy improved SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</p>
           <div class="research-links">
             <a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">Project website</a>
             <a href="https://github.com/bitw1z/subgoal_decomposition_smooth_trajectories">Code</a>

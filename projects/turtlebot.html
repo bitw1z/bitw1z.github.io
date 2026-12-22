@@ -68,6 +68,9 @@
     .occupancy-result h3 { margin-top: 0; }
     .occupancy-result p { margin: 0; }
     .occupancy-result img { image-rendering: pixelated; }
+    .particle-explanation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
+    .particle-explanation .mapping-copy { margin-top: 0; }
+    .particle-explanation .mapping-copy p:last-child { margin-bottom: 0; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -75,7 +78,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-media, .mapping-media-grid, .occupancy-result { grid-template-columns: minmax(0, 1fr); }
+      .yaw-media, .mapping-media-grid, .occupancy-result, .particle-explanation { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -645,20 +648,61 @@ if __name__ == '__main__':
         <h3>Prediction with Wheel Odometry</h3>
         <p>We compared two consecutive <code>/odom</code> poses to compute how far the robot moved forward and sideways and how much it turned, all relative to its previous pose. We applied the same local motion in each particle’s own frame. For example, a 3 cm forward update moves an east-facing particle about 3 cm east and a north-facing particle about 3 cm north.</p>
         <p>For every particle, we sampled independent Gaussian noise for the two translation components and the change in heading. We used standard deviations of <strong>0.01 m</strong> for translation and <strong>0.01 rad</strong> for heading, so the particles ended up at slightly different poses after the update.</p>
+      </div>
 
-        <h3>Correction with LiDAR</h3>
-        <p>For each particle, we placed the same LiDAR scan on the saved map as if the robot were at that position and heading. The closer the LiDAR hits landed to the mapped walls and obstacles, the better that pose matched the scan.</p>
-        <p>When we loaded the map, we computed a <strong>distance transform</strong>, which tells us how far each cell is from the nearest obstacle. This let us look up the distance for each LiDAR hit directly. We gave closer hits higher scores and multiplied the scores to get one weight per particle.</p>
-        <p>We then scaled the 120 weights so they added up to one. Those weights became the probabilities we used for resampling.</p>
+      <div class="particle-explanation mapping-evidence">
+        <div class="mapping-copy">
+          <h3>Correction with LiDAR</h3>
+          <p>Suppose the live LiDAR scan reports a hit 50 cm straight ahead. For the east-facing particle, that hit would be 50 cm east of its position on the map. For the north-facing particle, it would be 50 cm north. If the east-facing particle puts the hit next to a wall and the north-facing one puts it in open space, the east-facing particle gets a higher score for that beam.</p>
+        </div>
+        <figure>
+          <a href="../assets/turtlebot-particle-poses.png" aria-label="View the diagram of candidate poses on the arena map">
+            <img src="../assets/turtlebot-particle-poses.png" width="960" height="591" alt="Candidate poses with different headings on the arena map. A’s 50 cm LiDAR hit lands on the right wall and B’s 50 cm hit lands in open space." loading="lazy">
+          </a>
+          <figcaption>The same 50 cm measurement lands on a wall for pose A and in open space for pose B.</figcaption>
+        </figure>
+      </div>
 
-        <h3>Systematic Resampling</h3>
-        <p>We laid the particle weights end to end on a line from 0 to 1. Each particle got a segment whose length matched its weight. Starting at a small random offset, we placed 120 evenly spaced marks along the line. Each mark selected the particle whose segment it landed in.</p>
-        <p>Several marks could land in the same long segment, so a particle that fit the scan well could be copied more than once. We gave all 120 selected particles equal weights for the next update.</p>
+      <div class="particle-explanation mapping-evidence">
+        <div class="mapping-copy">
+          <p>We repeated that comparison for every valid hit in the scan. To make each comparison fast, we used a <strong>distance transform</strong>, a lookup table that stores how far each map cell is from its nearest obstacle. We gave hits closer to obstacles higher scores, then multiplied those scores to get one weight for each particle.</p>
+          <p>We divided each particle’s weight by the total so the 120 weights added up to one. Those weights determined how likely each pose was to be selected again.</p>
+        </div>
+        <figure>
+          <a href="../assets/turtlebot-distance-transform.png" aria-label="View the distance transform example">
+            <img src="../assets/turtlebot-distance-transform.png" width="960" height="540" alt="A grid showing the distance to the nearest obstacle in cell units. Hit A is in the wall at distance zero, while hit B is three cells away." loading="lazy">
+          </a>
+          <figcaption>Example distances in cell units. Hit A is on the wall, and hit B is three cells away.</figcaption>
+        </figure>
+      </div>
 
-        <h3>Why Add Noise and Resample?</h3>
-        <p><strong>Why add noise?</strong> Wheel slip and encoder errors can make the actual motion differ from the odometry estimate. With noise, particles travel slightly different distances and turn by slightly different amounts, so some can stay near the robot’s true pose.</p>
-        <p><strong>Why resample?</strong> We only had 120 particles. Resampling put more of them in areas where the scan matched the map, so the next round could explore nearby poses in more detail and narrow down the robot’s position and heading.</p>
-        <p>To estimate the robot’s pose, we averaged the particle positions and computed the heading from the mean sine and cosine of the particle angles. That let headings near −180° and 180° stay close when averaged.</p>
+      <div class="particle-explanation mapping-evidence">
+        <div class="mapping-copy">
+          <h3>Systematic Resampling</h3>
+          <p>Think of each weight as a share of a line from 0 to 1. A particle with weight 0.75 gets three quarters of the line. If we placed four evenly spaced marks along it, three would fall in that particle’s segment, and we would make three copies of its pose.</p>
+          <p>In our filter, we used <strong>120 evenly spaced marks</strong> with a random starting offset. Each mark picked one particle, so better-matching poses tended to appear more often in the new set. The copies kept their position and heading, and all 120 particles started the next update with equal weights.</p>
+        </div>
+        <figure>
+          <a href="../assets/turtlebot-systematic-resampling.png" aria-label="View the four-draw systematic resampling diagram">
+            <img src="../assets/turtlebot-systematic-resampling.png" width="960" height="450" alt="A occupies 0 to 0.75 and B occupies 0.75 to 1. Four evenly spaced marks select A, A, A, and B." loading="lazy">
+          </a>
+          <figcaption>In this example, three of the four selections fall in A’s interval.</figcaption>
+        </figure>
+      </div>
+
+      <div class="particle-explanation mapping-evidence">
+        <div class="mapping-copy">
+          <h3>Why Add Noise and Resample?</h3>
+          <p><strong>Why add noise?</strong> Wheel slip and encoder errors can make the actual motion differ from the odometry estimate. With noise, particles travel slightly different distances and turn by slightly different amounts, so some can stay near the robot’s true pose.</p>
+          <p><strong>Why resample?</strong> We only had 120 particles. Resampling put more of them in areas where the scan matched the map, so the next round could explore nearby poses in more detail and narrow down the robot’s position and heading.</p>
+          <p>To estimate the robot’s pose, we averaged the particle positions and computed the heading from the mean sine and cosine of the particle angles. That let headings near −180° and 180° stay close when averaged.</p>
+        </div>
+        <figure>
+          <a href="../assets/turtlebot-particle-motion-noise.png" aria-label="View the example of Gaussian motion noise">
+            <img src="../assets/turtlebot-particle-motion-noise.png" width="960" height="540" alt="Gaussian samples spread around an odometry estimate of 3 centimeters forward. Several samples are near a hypothetical actual displacement slightly to the side." loading="lazy">
+          </a>
+          <figcaption>Example using the 3 cm odometry update and 1 cm standard deviation for translation.</figcaption>
+        </figure>
       </div>
       <div class="mapping-evidence localization-demo">
         <h3>Localization Demo</h3>
