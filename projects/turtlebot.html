@@ -73,13 +73,14 @@
     .particle-explanation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
     .particle-explanation .mapping-copy { margin-top: 0; }
     .particle-explanation .mapping-copy p:last-child { margin-bottom: 0; }
-    .particle-explanation > figure {
+    .particle-explanation > figure > a { display: block; }
+    .particle-explanation--centered > figure {
       display: grid;
       grid-template-rows: 1fr auto 1fr;
       align-self: center;
     }
-    .particle-explanation > figure > a { grid-row: 2; }
-    .particle-explanation > figure > figcaption { grid-row: 3; }
+    .particle-explanation--centered > figure > a { grid-row: 2; }
+    .particle-explanation--centered > figure > figcaption { grid-row: 3; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -88,7 +89,7 @@
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
       .yaw-media, .mapping-media-grid, .occupancy-result, .particle-explanation { grid-template-columns: minmax(0, 1fr); }
-      .particle-explanation > figure { display: block; }
+      .particle-explanation--centered > figure { display: block; }
       body { font-size: 16px; }
     }
   </style>
@@ -691,7 +692,7 @@ if __name__ == '__main__':
         </figure>
       </div>
 
-      <div class="particle-explanation mapping-evidence">
+      <div class="particle-explanation particle-explanation--centered mapping-evidence">
         <div class="mapping-copy">
           <h3>Systematic Resampling</h3>
           <p>Think of each weight as a share of a line from 0 to 1. A particle with weight 0.75 gets three quarters of the line. If we placed four evenly spaced marks along it, three would fall in that particle’s segment, and we would make three copies of its pose.</p>
@@ -705,7 +706,7 @@ if __name__ == '__main__':
         </figure>
       </div>
 
-      <div class="particle-explanation mapping-evidence">
+      <div class="particle-explanation particle-explanation--centered mapping-evidence">
         <div class="mapping-copy">
           <h3>Why Add Noise and Resample?</h3>
           <p><strong>Why add noise?</strong> Wheel slip and encoder errors can make the actual motion differ from the odometry estimate. With noise, particles travel slightly different distances and turn by slightly different amounts, so some can stay near the robot’s true pose.</p>
