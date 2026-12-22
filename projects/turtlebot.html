@@ -336,18 +336,19 @@ if __name__ == '__main__':
     </section>
 
     <section aria-labelledby="lidar-mapping">
-      <h2 id="lidar-mapping">Building a Map with Point-to-Point ICP</h2>
+      <h2 id="lidar-mapping">Aligning LiDAR Scans with Point-to-Point ICP</h2>
       <div class="icp-copy">
+        <h3>Sensors are not perfect</h3>
+        <p>We converted each 2D LiDAR scan into a point cloud in the sensor’s own frame. To combine scans from different positions, we first needed to place them in a common frame.</p>
+        <p>Wheel odometry gave us an initial estimate of where each scan belonged. As the robot moved, odometry drift could put scans of the same wall in slightly different places, making one wall look thick or doubled in the merged point cloud. We used the geometry that the scans had in common to refine their placement.</p>
         <h3>What Is Point-to-Point ICP?</h3>
-        <p><strong>Point-to-point iterative closest point (ICP)</strong> aligns two overlapping point clouds. We used the latest 2D LiDAR scan as the source and the points already in the map as the target.</p>
+        <p><strong>Point-to-point iterative closest point (ICP)</strong> aligns two overlapping point clouds. We used the latest scan as the source and the accumulated point cloud as the target. We moved the robot in short steps and captured a scan after each stop so that consecutive scans would still see much of the same geometry.</p>
         <ol>
-          <li>Use odometry to put the new scan roughly where it belongs in the map.</li>
-          <li>Match each scan point to its nearest point in the map.</li>
+          <li>Use odometry to place the new scan approximately in the common frame.</li>
+          <li>Match each scan point to its nearest neighbor in the accumulated point cloud.</li>
           <li>Use singular value decomposition (SVD) to find the rotation and translation that minimize the sum of squared distances between the matched points.</li>
           <li>Apply that transform to the scan and find the matches again. Stop when the mean distance between matched points changes very little or the iteration limit is reached.</li>
         </ol>
-        <h3>Why Do We Need It?</h3>
-        <p>Each LiDAR scan starts in the sensor’s own frame. Wheel odometry gives us a first guess for where to place it. As that estimate drifts, scans of the same wall can land in slightly different places, making the wall appear thick or doubled. ICP uses the overlap between the new scan and the map to refine that placement. We moved the robot in short steps and captured a scan after each stop so that consecutive scans would still see much of the same geometry.</p>
         <h3><code>scan_merge.py</code></h3>
         <p>When we pressed Enter, the node captured the next scan, converted it into points, and used the TF transform at the scan’s timestamp to place those points in the <code>odom</code> frame. It appended the points to <code>/accumulated_cloud</code>, our odometry-only baseline.</p>
       </div>
