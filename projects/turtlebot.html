@@ -38,32 +38,34 @@
     h2 { margin: 0; font-size: 27px; font-weight: 600; }
     .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
-    .yaw-copy, .icp-copy { margin-top: 18px; }
-    .icp-copy { max-width: 760px; }
-    .yaw-copy h3, .icp-copy h3, .icp-results h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
-    .yaw-copy h3:first-child, .icp-copy h3:first-child { margin-top: 0; }
+    .yaw-copy, .mapping-copy { margin-top: 18px; }
+    .mapping-copy { max-width: 760px; }
+    .yaw-copy h3, .mapping-copy h3, .icp-results h3, .occupancy-result h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
+    .yaw-copy h3:first-child, .mapping-copy h3:first-child { margin-top: 0; }
     .yaw-copy p, .yaw-copy ul { margin: 0 0 14px; }
     .yaw-copy ul { padding-inline-start: 1.3em; }
     .yaw-copy li + li { margin-top: 5px; }
-    .yaw-copy .yaw-equation { padding: 10px 16px; border-left: 3px solid var(--blue); background: #eef3f8; }
+    .yaw-copy .yaw-equation, .mapping-copy .mapping-equation { padding: 10px 16px; border-left: 3px solid var(--blue); background: #eef3f8; }
     .yaw-copy li .yaw-equation { margin: 6px 0 0; }
     .yaw-code, .icp-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .yaw-code summary, .icp-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .yaw-code pre, .icp-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
     .yaw-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.33fr); gap: 18px; align-items: start; margin-top: 20px; }
-    .yaw-media figure, .icp-evidence figure { min-width: 0; margin: 0; }
+    .yaw-media figure, .mapping-evidence figure { min-width: 0; margin: 0; }
     .yaw-trial { width: min(100%, 360px); }
-    .yaw-media video, .yaw-media img, .icp-evidence img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
-    .yaw-trial video { background: #151719; }
-    .yaw-media figcaption, .icp-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
-    .icp-copy p, .icp-copy ol { margin: 0 0 14px; }
-    .icp-copy ol { padding-inline-start: 1.35em; }
-    .icp-copy li + li { margin-top: 5px; }
+    .yaw-media video, .yaw-media img, .mapping-evidence video, .mapping-evidence img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .yaw-trial video, .mapping-evidence video { background: #151719; }
+    .yaw-media figcaption, .mapping-evidence figcaption { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .mapping-copy p, .mapping-copy ol { margin: 0 0 14px; }
+    .mapping-copy ol { padding-inline-start: 1.35em; }
+    .mapping-copy li + li { margin-top: 5px; }
     .icp-code pre { max-height: 25rem; overflow: auto; }
     .icp-code a { display: inline-block; margin-top: 8px; font-size: 15px; }
-    .icp-code + .icp-copy { margin-top: 20px; }
-    .icp-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 10px; }
-    .icp-results h3 { margin-top: 24px; }
+    .icp-code + .mapping-copy { margin-top: 20px; }
+    .mapping-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 10px; }
+    .icp-results h3, .occupancy-result h3 { margin-top: 24px; }
+    .occupancy-result { width: min(100%, 681px); }
+    .occupancy-result img { image-rendering: pixelated; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -71,7 +73,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-media, .icp-media-grid { grid-template-columns: minmax(0, 1fr); }
+      .yaw-media, .mapping-media-grid { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -340,10 +342,10 @@ if __name__ == '__main__':
 
     <section aria-labelledby="lidar-mapping">
       <h2 id="lidar-mapping">Aligning LiDAR Scans with Point-to-Point ICP</h2>
-      <div class="icp-copy">
+      <div class="mapping-copy">
         <p>We built two point clouds from the same raw LiDAR scans, one with wheel odometry alone and one with point-to-point ICP. We compared the results to see how well the walls and obstacles lined up.</p>
-        <h3>What Is Point-to-Point ICP?</h3>
-        <p><strong>Point-to-point iterative closest point (ICP)</strong> aligns two overlapping point clouds. We used the latest scan as the source and the accumulated point cloud as the target. We moved the robot in short steps and captured a scan after each stop so that consecutive scans would still see much of the same geometry.</p>
+        <h3>Point-to-Point ICP</h3>
+        <p>We used <strong>point-to-point ICP</strong> to align each new LiDAR scan (source) with the accumulated point cloud (target). We moved the robot in short steps and captured a scan after each stop so that consecutive scans would still see much of the same geometry.</p>
         <ol>
           <li>Use odometry to place the new scan approximately in the common frame.</li>
           <li>Match each scan point to its nearest neighbor in the accumulated point cloud.</li>
@@ -488,7 +490,7 @@ if __name__ == '__main__':
 </code></pre>
         <a href="../assets/turtlebot-icp/scan_merge.py" download>Download scan_merge.py</a>
       </details>
-      <div class="icp-copy">
+      <div class="mapping-copy">
         <h3><code>scan_match.py</code></h3>
         <p>This node uses the same capture and TF code from <code>scan_merge.py</code>. The first scan initializes both clouds. For each later scan, it publishes the odometry-only result and separately aligns the new points in the XY plane against the accumulated ICP cloud. It then adds the aligned points to <code>/icp_merged_cloud</code>. Both outputs use the same input scans, so we can compare what changes when we add ICP.</p>
       </div>
@@ -573,7 +575,7 @@ if __name__ == '__main__':
       </details>
       <div class="icp-results">
         <h3>Scan Merge vs. Scan Match</h3>
-        <div class="icp-media-grid icp-evidence">
+        <div class="mapping-media-grid mapping-evidence">
           <figure>
             <a href="../assets/turtlebot-icp-scan-merge.webp" aria-label="View the odometry-only point cloud">
               <img src="../assets/turtlebot-icp-scan-merge.webp" width="672" height="440" alt="Red odometry-only point cloud with doubled wall traces and overlapping outlines around two round obstacles" loading="lazy">
@@ -592,6 +594,42 @@ if __name__ == '__main__':
 
     <section aria-labelledby="occupancy-grid-mapping">
       <h2 id="occupancy-grid-mapping">Built a Map Using an Occupancy Grid</h2>
+      <div class="mapping-copy">
+        <p>We now had an accumulated point cloud showing where the LiDAR beams hit. The point cloud alone was insufficient for a complete map. We also needed to know where the beams had passed through open space and which areas were still unexplored.</p>
+
+        <h3>Occupancy Grid Mapping</h3>
+        <p>We divided the arena into <strong>1 cm cells</strong> and started each cell with a <strong>0.5 probability of being occupied</strong>. At each stop, we captured a LiDAR scan, placed it in the map frame, and used point-to-plane ICP to refine its alignment when enough earlier points were available.</p>
+        <p>We used <strong>Bresenham’s algorithm</strong> to trace each LiDAR beam from the sensor to its hit. The cells it passed through received evidence of free space, and the cell at the hit received evidence of an obstacle. As the robot moved around the arena, scans from different positions added more evidence to the same cells.</p>
+
+        <h3>Log-Odds Updates</h3>
+        <p>We stored each cell’s occupancy probability <var>p</var> as <strong>log-odds</strong>. Taking the log turns the multiplication of odds into addition, so the grid update adds a fixed amount of evidence for each beam.</p>
+        <p class="mapping-equation"><var>L</var> = ln(<var>p</var> / (1 − <var>p</var>))</p>
+        <p>A hit added ln(4), and a beam passing through subtracted ln(4). From the initial probability of 0.5, one hit raised it to 0.8 and one pass lowered it to 0.2. We kept the probabilities between 0.1 and 0.9 so that later scans could still change the estimate, then published the grid on ROS 2’s <code>/map</code> topic.</p>
+      </div>
+      <div class="mapping-media-grid mapping-evidence">
+        <figure>
+          <video controls playsinline preload="none" width="720" height="720" poster="../assets/turtlebot-occupancy-driving.jpg" aria-label="TurtleBot moving around the arena during occupancy grid mapping">
+            <source src="../assets/turtlebot-occupancy-driving.mp4" type="video/mp4">
+            <a href="../assets/turtlebot-occupancy-driving.mp4">Watch the TurtleBot in the arena</a>
+          </video>
+          <figcaption>TurtleBot moving through the arena.</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" width="720" height="720" poster="../assets/turtlebot-occupancy-rviz.jpg" aria-label="Occupancy grid filling in as LiDAR scans arrive in RViz">
+            <source src="../assets/turtlebot-occupancy-rviz.mp4" type="video/mp4">
+            <a href="../assets/turtlebot-occupancy-rviz.mp4">Watch the occupancy grid build in RViz</a>
+          </video>
+          <figcaption>The occupancy grid filling in as new scans arrive in RViz.</figcaption>
+        </figure>
+      </div>
+      <div class="occupancy-result mapping-evidence">
+        <h3>Final Map</h3>
+        <figure>
+          <a href="../assets/turtlebot-occupancy-final-map.png" aria-label="View the full-size final occupancy grid">
+            <img src="../assets/turtlebot-occupancy-final-map.png" width="681" height="420" alt="Final occupancy grid showing the arena walls, free space, and two circular obstacles near the center" loading="lazy">
+          </a>
+        </figure>
+      </div>
     </section>
 
     <section aria-labelledby="particle-filter">
