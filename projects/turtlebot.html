@@ -64,9 +64,10 @@
     .icp-code + .mapping-copy { margin-top: 20px; }
     .mapping-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 10px; }
     .icp-results h3 { margin-top: 24px; }
-    .occupancy-result { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: center; margin-top: 24px; }
+    .occupancy-result { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: start; margin-top: 24px; }
     .occupancy-result h3 { margin-top: 0; }
     .occupancy-result p { margin: 0; }
+    .occupancy-result p + p { margin-top: 10px; }
     .occupancy-result img { image-rendering: pixelated; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
@@ -628,6 +629,7 @@ if __name__ == '__main__':
         <div>
           <h3>Final Map</h3>
           <p><strong>Black</strong> marks obstacles, <strong>white</strong> marks observed free space, and <strong>gray</strong> marks unexplored areas. The two cylinders show up as black outlines with gray centers because the LiDAR beams stopped at their outer surfaces.</p>
+          <p>One improvement would be to apply the ICP correction to both the LiDAR origin and the scan endpoints so that free-space updates follow the corrected beam paths.</p>
         </div>
         <figure>
           <a href="../assets/turtlebot-occupancy-final-map.png" aria-label="View the full-size final occupancy grid">
@@ -639,6 +641,13 @@ if __name__ == '__main__':
 
     <section aria-labelledby="particle-filter">
       <h2 id="particle-filter">Localizing the Robot with a Particle Filter</h2>
+      <div class="mapping-copy">
+        <p>Once we had a map of the arena, we used a <strong>particle filter</strong> to estimate the TurtleBot’s position and heading from wheel odometry and LiDAR scans. We started by sampling <strong>120 possible poses</strong> across the map, each with a random position and heading.</p>
+
+        <h3>Prediction with Wheel Odometry</h3>
+        <p>We compared two consecutive <code>/odom</code> messages to estimate how far the robot moved and how much it turned. We applied that motion to each particle in the direction it was facing. For example, if odometry reported 3 cm of forward motion, each particle moved about 3 cm along its own heading.</p>
+        <p><strong>Why do we add noise here?</strong> Wheel slip can make the robot move a little differently from what odometry reports. We added a small amount of random noise to each particle’s motion so the filter could keep several nearby poses in play. We then compared the live LiDAR scan with the map to see which poses fit best.</p>
+      </div>
     </section>
 
     <section aria-labelledby="learned-steering">
