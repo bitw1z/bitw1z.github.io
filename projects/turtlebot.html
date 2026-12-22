@@ -38,7 +38,8 @@
     h2 { margin: 0; font-size: 27px; font-weight: 600; }
     .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
-    .yaw-copy, .icp-copy { max-width: 760px; margin-top: 18px; }
+    .yaw-copy, .icp-copy { margin-top: 18px; }
+    .icp-copy { max-width: 760px; }
     .yaw-copy h3, .icp-copy h3, .icp-results h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
     .yaw-copy h3:first-child, .icp-copy h3:first-child { margin-top: 0; }
     .yaw-copy p, .yaw-copy ul { margin: 0 0 14px; }
@@ -49,7 +50,10 @@
     .yaw-code, .icp-code { margin-top: 10px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; }
     .yaw-code summary, .icp-code summary { cursor: pointer; color: var(--blue); font-weight: 500; }
     .yaw-code pre, .icp-code pre { margin: 12px 0 0; overflow-x: auto; padding: 14px; background: #eef3f8; border-radius: 4px; font: 14px/1.6 ui-monospace, monospace; }
-    .yaw-trial { width: min(100%, 420px); margin: 20px 0 0; }
+    .yaw-tuning { display: grid; grid-template-columns: minmax(0, 1fr) min(40%, 360px); gap: 24px; align-items: start; margin-top: 24px; }
+    .yaw-tuning .yaw-copy { margin: 0; }
+    .yaw-tuning .yaw-copy p:last-child { margin-bottom: 0; }
+    .yaw-trial { width: min(100%, 360px); margin: 0; }
     .icp-evidence figure { min-width: 0; margin: 0; }
     .yaw-trial video, .icp-evidence img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
     .yaw-trial video { background: #151719; }
@@ -69,7 +73,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .icp-media-grid { grid-template-columns: minmax(0, 1fr); }
+      .yaw-tuning, .icp-media-grid { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -121,9 +125,6 @@
         <p class="yaw-equation"><var>θ</var><sub>fused</sub> = wrap((1 − <var>α</var>) × <var>θ</var><sub>odom</sub> + <var>α</var> × <var>θ</var><sub>IMU</sub>)</p>
         <p>Increasing <var>α</var> gives the IMU more weight. The result is wrapped to the range −π to π.</p>
 
-        <h3>How we tuned <var>α</var></h3>
-        <p>We lined up the TurtleBot with a wall and treated that heading as zero for each trial. We turned it five full rotations counterclockwise and five clockwise, then lined it up with the same wall. We used <code>rqt_plot</code> to record the IMU, odometry, and fused yaw estimates at the start and finish. Since the robot ended in the same physical orientation, the expected change in yaw was zero.</p>
-        <p>We tested <var>α</var> = 0.5, 0.98, and 0.75. The fused yaw estimate was most stable at <strong><var>α</var> = 0.98</strong>.</p>
         <h3>ROS 2 node code</h3>
         <p>The fusion code below shows the <var>α</var> = 0.5 setting.</p>
       </div>
@@ -318,13 +319,20 @@ if __name__ == '__main__':
     main()
 </code></pre>
       </details>
-      <figure class="yaw-trial">
-        <video controls playsinline preload="none" width="640" height="640" poster="../assets/turtlebot-yaw-rotation-trial.jpg" aria-label="TurtleBot turning in place during a yaw filter trial">
-          <source src="../assets/turtlebot-yaw-rotation-trial.mp4" type="video/mp4">
-          <a href="../assets/turtlebot-yaw-rotation-trial.mp4">Watch the yaw trial</a>
-        </video>
-        <figcaption>TurtleBot rotation trial.</figcaption>
-      </figure>
+      <div class="yaw-tuning">
+        <div class="yaw-copy">
+          <h3>How we tuned <var>α</var></h3>
+          <p>We lined up the TurtleBot with a wall and treated that heading as zero for each trial. We turned it five full rotations counterclockwise and five clockwise, then lined it up with the same wall. We used <code>rqt_plot</code> to record the IMU, odometry, and fused yaw estimates at the start and finish. Since the robot ended in the same physical orientation, the expected change in yaw was zero.</p>
+          <p>We tested <var>α</var> = 0.5, 0.98, and 0.75. The fused yaw estimate was most stable at <strong><var>α</var> = 0.98</strong>.</p>
+        </div>
+        <figure class="yaw-trial">
+          <video controls playsinline preload="none" width="640" height="640" poster="../assets/turtlebot-yaw-rotation-trial.jpg" aria-label="TurtleBot turning in place during a yaw filter trial">
+            <source src="../assets/turtlebot-yaw-rotation-trial.mp4" type="video/mp4">
+            <a href="../assets/turtlebot-yaw-rotation-trial.mp4">Watch the yaw trial</a>
+          </video>
+          <figcaption>TurtleBot rotation trial.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section aria-labelledby="lidar-mapping">
