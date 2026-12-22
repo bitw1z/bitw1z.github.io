@@ -47,7 +47,7 @@
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
     .demo-layout { grid-template-columns: minmax(0, 1fr) min(40%, var(--media-width)); }
-    .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0 0; }
     .demo-layout video { height: auto; aspect-ratio: 1; object-fit: cover; }
     .centered-demo > figure { align-self: center; }
     .plane-steps h3:not(:first-child),
@@ -106,6 +106,10 @@
       <h1>xArm7 Robot Arm Kinematics and Control</h1>
       <p class="lead">Controlling a physical xArm7 robot arm with kinematics and trajectory code written from scratch.</p>
       <p class="project-meta">Aug – Dec 2026</p>
+      <p class="project-links">
+        <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
+        <a href="#final-demo">Jump to the full demo</a>
+      </p>
     </div>
 
     <section aria-labelledby="control-challenge">
@@ -114,10 +118,6 @@
         <p class="lead">Given a physical xArm7 and its <code>xarm7_lib</code> interface, we were asked to write our own motion-control code from scratch. Our tasks included <strong>drawing a straight line on a plane</strong>, <strong>turning the lightsaber while keeping its tip in the same place</strong>, and <strong>moving the arm with a trapezoidal velocity profile</strong>.</p>
         <p>I wrote the motion-control code, including the full <code>Robot_Computator</code> class for kinematics and trajectory generation. We made the design decisions as a team, including how to pick reachable points on the plane and how to time the servo commands for smooth motion.</p>
         <p>Our first step was figuring out how to move the robot to a desired pose. We started with kinematics, then used trajectory generation to plan how the arm would move between poses.</p>
-        <p class="project-links">
-          <a href="https://github.com/bitw1z/xArm7_Kinematics_Control/blob/main/main.py">Code</a>
-          <a href="#final-demo">Jump to the full demo</a>
-        </p>
       </div>
       <details class="api-reference">
         <summary>View the xArm7 API reference</summary>
