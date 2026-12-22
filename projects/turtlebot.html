@@ -37,7 +37,7 @@
     h1 { margin: 0 0 18px; max-width: 850px; font-size: clamp(32px, 4.5vw, 44px); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
     h2 { margin: 0; font-size: 27px; font-weight: 600; }
     .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
-    .project-code { display: inline-block; margin-top: 10px; }
+    .project-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0 0; }
     .project-credit { max-width: 760px; margin: 12px 0 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .yaw-copy, .mapping-copy { margin-top: 18px; }
@@ -81,6 +81,7 @@
     }
     .particle-explanation--centered > figure > a { grid-row: 2; }
     .particle-explanation--centered > figure > figcaption { grid-row: 3; }
+    #autonomous-lap { scroll-margin-top: 100px; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -114,7 +115,10 @@
       <h1>TurtleBot Mapping, Localization, and Autonomous Driving</h1>
       <p class="project-credit">The CMU 16-280 course staff provided starter code for scan matching, occupancy grid mapping, particle-filter localization, and camera-based steering. We implemented the missing algorithm components and wrote the complementary filter from scratch.</p>
       <p class="project-meta">Aug – Dec 2026</p>
-      <a class="project-code" href="https://github.com/bitw1z/TurtleBot_Mapping_Localization_Autonomous_Driving">Code</a>
+      <p class="project-links">
+        <a href="https://github.com/bitw1z/TurtleBot_Mapping_Localization_Autonomous_Driving">Code</a>
+        <a href="#autonomous-lap">Watch the Autonomous Lap</a>
+      </p>
     </div>
 
     <section aria-labelledby="yaw-estimation">
@@ -733,7 +737,7 @@ if __name__ == '__main__':
     </section>
 
     <section aria-labelledby="learned-steering">
-      <h2 id="learned-steering">Autonomous Driving</h2>
+      <h2 id="learned-steering">Learning to Steer from Camera Images</h2>
       <div class="mapping-copy">
         <h3>Data Collection</h3>
         <p>We drove the TurtleBot around the blue track twice clockwise and twice counterclockwise. We matched each camera frame to the closest steering command by timestamp, then smoothed the angular velocity labels to soften the jumps between keyboard commands.</p>
@@ -751,11 +755,20 @@ if __name__ == '__main__':
         <h3>Model and Training</h3>
         <p>We initialized <strong>ResNet-18</strong> with ImageNet weights and replaced its classifier with a custom <strong>MLP</strong>. The MLP takes the 512 features from ResNet-18 and passes them through a 256-unit layer, ReLU, and 10% dropout. A final linear layer predicts one steering command, the robot’s angular velocity.</p>
 
+        <h3>Model Evaluation</h3>
+      </div>
+      <div class="mapping-evidence">
+        <figure>
+          <img src="../assets/turtlebot-steering-evaluation.webp" width="1000" height="300" alt="Line plot of reference and predicted angular velocities for 300 evaluation samples. The prediction follows the major changes and has smaller peaks." loading="lazy">
+          <figcaption>Reference and predicted angular velocities for the first 300 evaluation samples. The model followed the main steering changes and tended to predict smaller peaks.</figcaption>
+        </figure>
+      </div>
+      <div class="mapping-copy">
         <h3>Deployment</h3>
         <p>We deployed the trained model in a ROS 2 node that turned live camera images into steering commands while holding forward speed constant. The TurtleBot completed <strong>one full autonomous lap</strong> without manual intervention.</p>
       </div>
       <div class="mapping-evidence">
-        <figure>
+        <figure id="autonomous-lap">
           <video controls playsinline preload="none" width="854" height="480" poster="../assets/turtlebot-autonomous-lap.jpg" aria-label="Full autonomous TurtleBot lap on the blue track">
             <source src="../assets/turtlebot-autonomous-lap.mp4?v=3x" type="video/mp4">
             <a href="../assets/turtlebot-autonomous-lap.mp4?v=3x">Watch the full autonomous lap</a>
