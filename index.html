@@ -755,7 +755,7 @@
         </a>
         <div>
           <h3><a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">No-STOP RLBench: Evaluating Manipulation Policies Without Artificial Pauses</a></h3>
-          <p class="research-summary">A modified RLBench benchmark without artificial pauses, designed to study the limitations of keyframe-based manipulation. Combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy improved SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</p>
+          <p class="research-summary">No-STOP RLBench removes artificial pauses from demonstrations to study the limitations of keyframe-based manipulation. Combining RVT-2 subgoal prediction with a goal-conditioned 3D Diffusion Policy improved SweepToDustpan success from <strong>28% to 48%</strong> over the motion-planning baseline.</p>
           <div class="research-links">
             <a href="https://bitw1z.github.io/subgoal_decomposition_smooth_trajectories/">Project website</a>
             <a href="https://github.com/bitw1z/subgoal_decomposition_smooth_trajectories">Code</a>
@@ -772,7 +772,7 @@
         </a>
         <div>
           <h3><a href="projects/uncertainty-aware-subgoal-conditioning.html">Uncertainty-Aware Reasoning for High-Level Subgoal Prediction</a></h3>
-          <p class="research-summary">Investigated limitations of high-level policies trained to predict a single subgoal, where prediction errors propagate to low-level execution and cause manipulation failures. Using <a href="https://arxiv.org/abs/2503.03045">ArticuBot</a>'s weighted displacement model to predict multiple subgoal candidates, I conditioned the low-level policy on the subgoal predicted by the highest-weight scene point rather than an averaged prediction, achieving <strong>72% success on SweepToDustpan</strong> in No-STOP RLBench.</p>
+          <p class="research-summary">Investigated limitations of high-level policies trained to predict a single subgoal, where prediction errors propagate to low-level execution and cause manipulation failures. <a href="https://arxiv.org/abs/2503.03045">ArticuBot</a>’s weighted displacement model predicts multiple subgoal candidates. The low-level policy switched from an averaged subgoal to the highest-weight scene point’s prediction, achieving <strong>72% success on SweepToDustpan</strong> in No-STOP RLBench.</p>
           <div class="research-links"><a href="projects/uncertainty-aware-subgoal-conditioning.html">Project details</a></div>
         </div>
       </article>
@@ -838,16 +838,17 @@
         </a>
         <div>
           <p>
-            Wrote the kinematics and trajectory generation code for the
-            xArm7 from scratch. Implemented forward kinematics, a geometric
+            Controlled a physical xArm7 robot arm using motion-control code
+            written from scratch. Implemented forward kinematics, a geometric
             Jacobian, and a damped least-squares inverse kinematics solver.
           </p>
 
           <p>
-            Generated trajectories using linear interpolation and quaternion
-            SLERP, then adjusted the timing of streamed joint commands to
-            smooth the motion. We tested the code by <strong>tracing straight lines,
-            rotating a lightsaber around its fixed tip, and completing other tasks</strong>.
+            Approximated a <strong>trapezoidal velocity profile</strong> by varying
+            the timing of streamed joint commands to speed up and slow down
+            gradually. Tasks included <strong>tracing a straight line on a
+            plane</strong> and <strong>rotating a lightsaber while keeping its
+            tip fixed</strong>.
           </p>
           <div class="research-links project-links">
             <a href="projects/xarm7.html">Project Details</a>
@@ -874,7 +875,7 @@
           <p>
             Designed and 3D-printed a <strong>gripper and built a single-pivot arm</strong>
             for a mobile robot that could collect paper, a water bottle, and
-            a bean bag. Estimated the required joint torque to compare
+            a bean bag. Estimated the required joint torque to select
             motors and gear ratios.
           </p>
 
