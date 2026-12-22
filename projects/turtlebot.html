@@ -63,8 +63,10 @@
     .icp-code a { display: inline-block; margin-top: 8px; font-size: 15px; }
     .icp-code + .mapping-copy { margin-top: 20px; }
     .mapping-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 10px; }
-    .icp-results h3, .occupancy-result h3 { margin-top: 24px; }
-    .occupancy-result { width: min(100%, 681px); }
+    .icp-results h3 { margin-top: 24px; }
+    .occupancy-result { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: center; margin-top: 24px; }
+    .occupancy-result h3 { margin-top: 0; }
+    .occupancy-result p { margin: 0; }
     .occupancy-result img { image-rendering: pixelated; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
@@ -73,7 +75,7 @@
       nav { gap: 15px; margin-top: 8px; }
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
-      .yaw-media, .mapping-media-grid { grid-template-columns: minmax(0, 1fr); }
+      .yaw-media, .mapping-media-grid, .occupancy-result { grid-template-columns: minmax(0, 1fr); }
       body { font-size: 16px; }
     }
   </style>
@@ -602,9 +604,9 @@ if __name__ == '__main__':
         <p>We used <strong>Bresenham’s algorithm</strong> to trace each LiDAR beam from the sensor to its hit. The cells it passed through received evidence of free space, and the cell at the hit received evidence of an obstacle. As the robot moved around the arena, scans from different positions added more evidence to the same cells.</p>
 
         <h3>Log-Odds Updates</h3>
-        <p>We stored each cell’s occupancy probability <var>p</var> as <strong>log-odds</strong>. Taking the log turns the multiplication of odds into addition, so the grid update adds a fixed amount of evidence for each beam.</p>
+        <p>We stored each cell’s occupancy probability <var>p</var> as <strong>log-odds</strong>. Taking the log turns multiplication into addition, which makes each grid update a simple calculation.</p>
         <p class="mapping-equation"><var>L</var> = ln(<var>p</var> / (1 − <var>p</var>))</p>
-        <p>A hit added ln(4), and a beam passing through subtracted ln(4). From the initial probability of 0.5, one hit raised it to 0.8 and one pass lowered it to 0.2. We kept the probabilities between 0.1 and 0.9 so that later scans could still change the estimate, then published the grid on ROS 2’s <code>/map</code> topic.</p>
+        <p>In our case, we used a log-odds update of +ln(4) for a hit and −ln(4) when a beam passed through a cell. From the initial probability of 0.5, one hit raised it to 0.8 and one pass lowered it to 0.2. We kept the probabilities between 0.1 and 0.9 so that later scans could still change the estimate, then published the grid on ROS 2’s <code>/map</code> topic.</p>
       </div>
       <div class="mapping-media-grid mapping-evidence">
         <figure>
@@ -623,7 +625,10 @@ if __name__ == '__main__':
         </figure>
       </div>
       <div class="occupancy-result mapping-evidence">
-        <h3>Final Map</h3>
+        <div>
+          <h3>Final Map</h3>
+          <p><strong>Black</strong> marks obstacles, <strong>white</strong> marks observed free space, and <strong>gray</strong> marks unexplored areas. The two cylinders show up as black outlines with gray centers because the LiDAR beams stopped at their outer surfaces.</p>
+        </div>
         <figure>
           <a href="../assets/turtlebot-occupancy-final-map.png" aria-label="View the full-size final occupancy grid">
             <img src="../assets/turtlebot-occupancy-final-map.png" width="681" height="420" alt="Final occupancy grid showing the arena walls, free space, and two circular obstacles near the center" loading="lazy">
