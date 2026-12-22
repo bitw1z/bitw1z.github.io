@@ -66,6 +66,8 @@
     .full-demo-layout figure { align-self: center; }
     .demo-tasks { margin: 0; padding-inline-start: 1.25em; }
     .demo-tasks li + li { margin-top: 5px; }
+    .demo-timestamp { margin-inline-end: .45em; font-size: .9em; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #full-demo-video { scroll-margin-top: 96px; }
     .methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .ik-method { grid-column: 1 / -1; }
     .ik-equations { margin: 0 0 14px; padding: 10px 16px; border-left: 3px solid var(--blue); background: #eef3f8; }
@@ -104,7 +106,7 @@
     <div class="project-intro">
       <a class="back" href="../index.html#xarm7">Selected Projects</a>
       <h1>xArm7 Robot Arm Kinematics and Control</h1>
-      <p class="lead">Using kinematics and trajectory control to guide a lightsaber held by a seven-joint robot arm.</p>
+      <p class="lead">Controlling a physical xArm7 robot arm with kinematics and trajectory code written from scratch.</p>
       <p class="project-meta">Aug – Dec 2026</p>
     </div>
 
@@ -131,22 +133,22 @@
       <div class="methods">
         <div class="copy">
           <h3>Forward kinematics</h3>
-          <p>We chained the seven <strong>modified Denavit–Hartenberg (DH) transforms</strong> to compute the pose of the end-effector frame at the robot’s wrist. We kept the intermediate transforms so we could reuse each joint’s position and axis in the Jacobian.</p>
+          <p>I chained the seven <strong>modified Denavit–Hartenberg (DH) transforms</strong> to compute the pose of the end-effector frame at the robot’s wrist. I kept the intermediate transforms so I could reuse each joint’s position and axis in the Jacobian.</p>
         </div>
         <div class="copy">
           <h3>Geometric Jacobian</h3>
-          <p>Taking derivatives of the full forward kinematics equations was complicated for a seven-joint arm, so we used a geometric approach. We built the Jacobian from each joint’s axis and position. The joint axis gives the angular contribution, and its cross product with the vector from the joint to the wrist gives the linear contribution.</p>
+          <p>Taking derivatives of the full forward kinematics equations was complicated for a seven-joint arm, so I used a geometric approach. I built the Jacobian from each joint’s axis and position. The joint axis gives the angular contribution, and its cross product with the vector from the joint to the wrist gives the linear contribution.</p>
         </div>
         <div class="copy ik-method">
           <h3>Numerical inverse kinematics</h3>
-          <p>We computed a six-dimensional error from the difference between the current and desired poses, using three position errors and a rotation vector. Our first solver used <strong>Jacobian-transpose gradient descent</strong>. At each iteration, we recomputed the pose error and used the Jacobian transpose to turn it into an update to the joint angles.</p>
+          <p>I computed a six-dimensional error from the difference between the current and desired poses, using three position errors and a rotation vector. My first solver used <strong>Jacobian-transpose gradient descent</strong>. At each iteration, I recomputed the pose error and used the Jacobian transpose to turn it into an update to the joint angles.</p>
           <div class="ik-equations">
             <p><strong>Pose error</strong> <var>e</var> = [<var>p</var> − <var>p</var><sub>target</sub>, rotvec(<var>R</var><var>R</var><sub>target</sub><sup>T</sup>)]</p>
             <p><strong>Local motion</strong> Δ<var>x</var> ≈ <var>J</var> Δ<var>q</var></p>
             <p><strong>Joint update</strong> Δ<var>q</var> = −<var>α</var> <var>J</var><sup>T</sup><var>e</var></p>
           </div>
-          <p>With a limit of 100 iterations and a tolerance of 10<sup>−3</sup>, the solver stopped with an error norm of about 0.207. We raised the limit to 10,000 and tightened the tolerance to 10<sup>−5</sup>. We also tuned the learning rate. Large steps could overshoot and increase the error, while small steps took too long. At a learning rate of 0.05, the solver reached an error norm of 9.98 × 10<sup>−6</sup> in 5,576 iterations and returned the joint angles as soon as the error dropped below the tolerance.</p>
-          <p>That many iterations made IK a bottleneck when we had to solve it at each waypoint. We switched to damped least squares to converge in fewer iterations. Each step solves for a joint update that reduces the local pose error, with damping to limit large updates near singular configurations.</p>
+          <p>With a limit of 100 iterations and a tolerance of 10<sup>−3</sup>, the solver stopped with an error norm of about 0.207. I raised the limit to 10,000 and tightened the tolerance to 10<sup>−5</sup>. I also tuned the learning rate. Large steps could overshoot and increase the error, while small steps took too long. At a learning rate of 0.05, the solver reached an error norm of 9.98 × 10<sup>−6</sup> in 5,576 iterations and returned the joint angles as soon as the error dropped below the tolerance.</p>
+          <p>That many iterations made IK a bottleneck when I had to solve it at each waypoint. I switched to damped least squares to converge in fewer iterations. Each step solves for a joint update that reduces the local pose error, with damping to limit large updates near singular configurations.</p>
         </div>
       </div>
     </section>
@@ -290,21 +292,21 @@
         <div class="copy">
           <h3>Tasks in the full demo</h3>
           <ul class="demo-tasks">
-            <li><strong>Task 1 · Pick up the lightsaber.</strong> Grasp the green lightsaber from a predefined position and lift it into the camera’s view.</li>
-            <li><strong>Task 2 · Set up the geometry.</strong> Find the end-effector-to-tip transform and estimate the first plane from the red lightsaber sweep.</li>
-            <li><strong>Task 3 · Draw straight lines.</strong> Select two points on each of the two estimated planes and trace a line between them.</li>
-            <li><strong>Task 4 · Rotate around a fixed tip.</strong> Turn about the local Z axis, then combine rotations about the local X and Y axes while keeping the tip in the same place.</li>
-            <li><strong>Task 5 · Stab.</strong> At each of the two points, move the lightsaber forward along its local Z axis and retract it.</li>
-            <li><strong>Task 6 · Parry.</strong> Use the detected midpoint of the red lightsaber as the reference for a midpoint-to-midpoint parry with the green lightsaber.</li>
-            <li><strong>Task 7 · Finish with a star.</strong> Draw a star-shaped flourish and return the arm to its home pose.</li>
+            <li><a class="demo-timestamp" href="../assets/xarm7-full-demo-tasks.mp4#t=0" aria-label="Play Task 1 at 00:00">00:00</a> <strong>Task 1 · Pick up the lightsaber.</strong> Grasp the green lightsaber from a predefined position and lift it into the camera’s view.</li>
+            <li><a class="demo-timestamp" href="../assets/xarm7-full-demo-tasks.mp4#t=16" aria-label="Play Task 2 at 00:16">00:16</a> <strong>Task 2 · Set up the geometry.</strong> Find the end-effector-to-tip transform and estimate the first plane from the red lightsaber sweep.</li>
+            <li><a class="demo-timestamp" href="../assets/xarm7-full-demo-tasks.mp4#t=27" aria-label="Play Task 3 at 00:27">00:27</a> <strong>Task 3 · Draw straight lines.</strong> Select two points on each of the two estimated planes and trace a line between them.</li>
+            <li><a class="demo-timestamp" href="../assets/xarm7-full-demo-tasks.mp4#t=79" aria-label="Play Task 4 at 01:19">01:19</a> <strong>Task 4 · Rotate around a fixed tip.</strong> Turn about the local Z axis, then combine rotations about the local X and Y axes while keeping the tip in the same place.</li>
+            <li><a class="demo-timestamp" href="../assets/xarm7-full-demo-tasks.mp4#t=110" aria-label="Play Task 5 at 01:50">01:50</a> <strong>Task 5 · Stab.</strong> At each of the two points, move the lightsaber forward along its local Z axis and retract it.</li>
+            <li><a class="demo-timestamp" href="../assets/xarm7-full-demo-tasks.mp4#t=143" aria-label="Play Task 6 at 02:23">02:23</a> <strong>Task 6 · Parry.</strong> Use the detected midpoint of the red lightsaber as the reference for a midpoint-to-midpoint parry with the green lightsaber.</li>
+            <li><a class="demo-timestamp" href="../assets/xarm7-full-demo-tasks.mp4#t=179" aria-label="Play Task 7 at 02:59">02:59</a> <strong>Task 7 · Finish with a star.</strong> Draw a star-shaped flourish and return the arm to its home pose.</li>
           </ul>
         </div>
         <figure>
-          <video controls playsinline preload="none" width="720" height="720" poster="../assets/xarm7-full-demo-square.jpg" aria-label="Full xArm7 demonstration of tasks one through seven">
+          <video id="full-demo-video" controls playsinline preload="none" width="720" height="720" poster="../assets/xarm7-full-demo-square.jpg" aria-label="Full xArm7 demonstration of tasks one through seven">
             <source src="../assets/xarm7-full-demo-tasks.mp4" type="video/mp4">
             <a href="../assets/xarm7-full-demo-tasks.mp4">Watch the full xArm7 demo</a>
           </video>
-          <figcaption>Tasks 1–7 · 3 min 32 s</figcaption>
+          <figcaption>Tasks 1–7 · 2× speed (1 min 46 s)</figcaption>
         </figure>
       </div>
     </section>
@@ -312,13 +314,32 @@
     <section aria-labelledby="lessons-learned">
       <h2 id="lessons-learned">Lessons Learned</h2>
       <div class="copy">
-        <p>Working with a real arm showed me how powerful forward and inverse kinematics can be. We could describe the motion we wanted at the lightsaber tip and work out how the seven joints needed to move.</p>
-        <p>The most challenging part was getting the arm to finish the motion reliably. In some trials, a joint reached its limit, the arm stopped, and the task failed. We focused on getting a smooth interpolated path in <strong>end-effector space</strong> and overlooked how close the joints could get to their limits along the way. I learned that a smooth, safe trajectory requires planning the tip’s path and checking the full motion in <strong>joint space</strong>, with a margin at each joint limit.</p>
+        <p>Working with a real arm showed me how useful forward and inverse kinematics are in practice. I used DH parameters to describe the transforms between joint frames and the Jacobian to relate joint motion to motion at the end effector.</p>
+        <p>The most challenging part was getting the arm to finish the motion reliably. In some trials, a joint reached its limit, the arm stopped, and the task failed. We focused on making the tip follow a smooth path and overlooked how close the joints could get to their limits along the way. I learned how important it is to consider <strong>end-effector space</strong> and <strong>joint space</strong> together. The tip needs a smooth path, and the joints need enough room to follow it without reaching their limits.</p>
         <p>Writing the class from scratch was also one of the most rewarding parts of the project for me. Starting with just the provided xArm7 interface, I implemented the kinematics and trajectory generation myself. Working with my teammates taught me to organize the code so they could read it easily and build on it as we added new tasks.</p>
       </div>
     </section>
   </main>
 
   <footer><div class="wrap">Jaehyuk Chang · Carnegie Mellon University</div></footer>
+  <script>
+    const fullDemoVideo = document.getElementById('full-demo-video');
+    fullDemoVideo.defaultPlaybackRate = 2;
+    fullDemoVideo.playbackRate = 2;
+
+    for (const timestamp of document.querySelectorAll('.demo-timestamp')) {
+      timestamp.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        event.preventDefault();
+        const fragment = new URLSearchParams(timestamp.hash.slice(1));
+        fullDemoVideo.currentTime = Number(fragment.get('t'));
+        fullDemoVideo.scrollIntoView({ block: 'nearest' });
+        fullDemoVideo.play().catch(() => {
+          // Keep the native controls available if playback is blocked.
+        });
+      });
+    }
+  </script>
 </body>
 </html>
