@@ -40,7 +40,7 @@
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .yaw-copy, .mapping-copy { margin-top: 18px; }
     .mapping-copy { max-width: 760px; }
-    .yaw-copy h3, .mapping-copy h3, .icp-results h3, .occupancy-result h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
+    .yaw-copy h3, .mapping-copy h3, .icp-results h3, .occupancy-result h3, .localization-demo h3 { margin: 20px 0 8px; font-size: 19px; line-height: 1.25; }
     .yaw-copy h3:first-child, .mapping-copy h3:first-child { margin-top: 0; }
     .yaw-copy p, .yaw-copy ul { margin: 0 0 14px; }
     .yaw-copy ul { padding-inline-start: 1.3em; }
@@ -63,11 +63,10 @@
     .icp-code a { display: inline-block; margin-top: 8px; font-size: 15px; }
     .icp-code + .mapping-copy { margin-top: 20px; }
     .mapping-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 10px; }
-    .icp-results h3 { margin-top: 24px; }
+    .icp-results h3, .localization-demo h3 { margin-top: 24px; }
     .occupancy-result { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: start; margin-top: 24px; }
     .occupancy-result h3 { margin-top: 0; }
     .occupancy-result p { margin: 0; }
-    .occupancy-result p + p { margin-top: 10px; }
     .occupancy-result img { image-rendering: pixelated; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
@@ -629,7 +628,6 @@ if __name__ == '__main__':
         <div>
           <h3>Final Map</h3>
           <p><strong>Black</strong> marks obstacles, <strong>white</strong> marks observed free space, and <strong>gray</strong> marks unexplored areas. The two cylinders show up as black outlines with gray centers because the LiDAR beams stopped at their outer surfaces.</p>
-          <p>One improvement would be to apply the ICP correction to both the LiDAR origin and the scan endpoints so that free-space updates follow the corrected beam paths.</p>
         </div>
         <figure>
           <a href="../assets/turtlebot-occupancy-final-map.png" aria-label="View the full-size final occupancy grid">
@@ -645,8 +643,32 @@ if __name__ == '__main__':
         <p>Once we had a map of the arena, we used a <strong>particle filter</strong> to estimate the TurtleBot’s position and heading from wheel odometry and LiDAR scans. We started by sampling <strong>120 possible poses</strong> across the map, each with a random position and heading.</p>
 
         <h3>Prediction with Wheel Odometry</h3>
-        <p>We compared two consecutive <code>/odom</code> messages to estimate how far the robot moved and how much it turned. We applied that motion to each particle in the direction it was facing. For example, if odometry reported 3 cm of forward motion, each particle moved about 3 cm along its own heading.</p>
-        <p><strong>Why do we add noise here?</strong> Wheel slip can make the robot move a little differently from what odometry reports. We added a small amount of random noise to each particle’s motion so the filter could keep several nearby poses in play. We then compared the live LiDAR scan with the map to see which poses fit best.</p>
+        <p>We compared two consecutive <code>/odom</code> poses to compute how far the robot moved forward and sideways and how much it turned, all relative to its previous pose. We applied the same local motion in each particle’s own frame. For example, a 3 cm forward update moves an east-facing particle about 3 cm east and a north-facing particle about 3 cm north.</p>
+        <p>For every particle, we sampled independent Gaussian noise for the two translation components and the change in heading. We used standard deviations of <strong>0.01 m</strong> for translation and <strong>0.01 rad</strong> for heading, so the particles ended up at slightly different poses after the update.</p>
+
+        <h3>Correction with LiDAR</h3>
+        <p>For each particle, we placed the same LiDAR scan on the saved map as if the robot were at that position and heading. The closer the LiDAR hits landed to the mapped walls and obstacles, the better that pose matched the scan.</p>
+        <p>When we loaded the map, we computed a <strong>distance transform</strong>, which tells us how far each cell is from the nearest obstacle. This let us look up the distance for each LiDAR hit directly. We gave closer hits higher scores and multiplied the scores to get one weight per particle.</p>
+        <p>We then scaled the 120 weights so they added up to one. Those weights became the probabilities we used for resampling.</p>
+
+        <h3>Systematic Resampling</h3>
+        <p>We laid the particle weights end to end on a line from 0 to 1. Each particle got a segment whose length matched its weight. Starting at a small random offset, we placed 120 evenly spaced marks along the line. Each mark selected the particle whose segment it landed in.</p>
+        <p>Several marks could land in the same long segment, so a particle that fit the scan well could be copied more than once. We gave all 120 selected particles equal weights for the next update.</p>
+
+        <h3>Why Add Noise and Resample?</h3>
+        <p><strong>Why add noise?</strong> Wheel slip and encoder errors can make the actual motion differ from the odometry estimate. With noise, particles travel slightly different distances and turn by slightly different amounts, so some can stay near the robot’s true pose.</p>
+        <p><strong>Why resample?</strong> We only had 120 particles. Resampling put more of them in areas where the scan matched the map, so the next round could explore nearby poses in more detail and narrow down the robot’s position and heading.</p>
+        <p>To estimate the robot’s pose, we averaged the particle positions and computed the heading from the mean sine and cosine of the particle angles. That let headings near −180° and 180° stay close when averaged.</p>
+      </div>
+      <div class="mapping-evidence localization-demo">
+        <h3>Localization Demo</h3>
+        <figure>
+          <video controls playsinline preload="none" width="1280" height="720" poster="../assets/turtlebot-localization-demo.jpg" aria-label="TurtleBot driving in the arena while RViz displays its estimated pose on the saved map">
+            <source src="../assets/turtlebot-localization-demo.mp4" type="video/mp4">
+            <a href="../assets/turtlebot-localization-demo.mp4">Watch the localization demo</a>
+          </video>
+          <figcaption>The TurtleBot moves through the arena while RViz shows its estimated pose on the saved map.</figcaption>
+        </figure>
       </div>
     </section>
 
