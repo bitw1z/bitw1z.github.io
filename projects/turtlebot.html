@@ -323,7 +323,7 @@ if __name__ == '__main__':
         <div class="yaw-copy">
           <h3>How we tuned <var>α</var></h3>
           <p>We lined up the TurtleBot with a wall and treated that heading as zero for each trial. We turned it five full rotations counterclockwise and five clockwise, then lined it up with the same wall. We used <code>rqt_plot</code> to record the IMU, odometry, and fused yaw estimates at the start and finish. Since the robot ended in the same physical orientation, the expected change in yaw was zero.</p>
-          <p>We tested <var>α</var> = 0.5, 0.98, and 0.75. The fused yaw estimate was most stable at <strong><var>α</var> = 0.98</strong>.</p>
+          <p>We tested <var>α</var> = 0.5, 0.75, and 0.98. The fused yaw estimate was most stable at <strong><var>α</var> = 0.98</strong>.</p>
         </div>
         <figure class="yaw-trial">
           <video controls playsinline preload="none" width="640" height="640" poster="../assets/turtlebot-yaw-rotation-trial.jpg" aria-label="TurtleBot turning in place during a yaw filter trial">
@@ -338,9 +338,7 @@ if __name__ == '__main__':
     <section aria-labelledby="lidar-mapping">
       <h2 id="lidar-mapping">Aligning LiDAR Scans with Point-to-Point ICP</h2>
       <div class="icp-copy">
-        <h3>Sensors are not perfect</h3>
-        <p>We converted each 2D LiDAR scan into a point cloud in the sensor’s own frame. To combine scans from different positions, we first needed to place them in a common frame.</p>
-        <p>Wheel odometry gave us an initial estimate of where each scan belonged. As the robot moved, odometry drift could put scans of the same wall in slightly different places, making one wall look thick or doubled in the merged point cloud. We used the geometry that the scans had in common to refine their placement.</p>
+        <p>We built two point clouds from the same raw LiDAR scans, one with wheel odometry alone and one with point-to-point ICP. We compared the results to see how well the walls and obstacles lined up.</p>
         <h3>What Is Point-to-Point ICP?</h3>
         <p><strong>Point-to-point iterative closest point (ICP)</strong> aligns two overlapping point clouds. We used the latest scan as the source and the accumulated point cloud as the target. We moved the robot in short steps and captured a scan after each stop so that consecutive scans would still see much of the same geometry.</p>
         <ol>
