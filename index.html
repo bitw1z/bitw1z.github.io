@@ -738,7 +738,7 @@
         <div>
           <h3><a href="https://gist-implicit-subgoal.github.io/">GIST: Goals as Implicit Supervision at Training for Visuomotor Policy Learning</a> <span class="submission-note">(Co-second author · Submitted to IEEE ICRA 2027)</span></h3>
           <p class="research-summary">GIST uses auxiliary Gaussian-mixture subgoal prediction during training to shape visual representations for end-to-end manipulation. The auxiliary head is removed at deployment, so the policy acts without a high-level predictor or subgoal input. Subgoal supervision improves real-world full-task success by <strong>33.3 percentage points</strong> over the same policy trained without the auxiliary loss.</p>
-          <p class="research-summary">In the research leading to GIST, I tested an earlier two-mode hierarchical policy combining ArticuBot and GROOT on No-STOP RLBench. I ran a range of RLBench experiments to identify where that policy struggled, including tests with language instructions, 4D RoPE, hyper-delta variants, weighted cross-attention, and a 50/50 mix of ground-truth subgoals and predictions from the high-level policy.</p>
+          <p class="research-summary">In the research leading to GIST, I used No-STOP RLBench to investigate how a two-mode hierarchical policy built on ArticuBot and GROOT could use a distribution of candidate subgoals for low-level control. I tested weighted cross-attention over the candidates and a 50/50 mix of ground-truth and high-level-predicted subgoals to understand where the policy struggled.</p>
           <div class="research-links">
             <a href="https://gist-implicit-subgoal.github.io/">Project website</a>
             <a href="https://gist-implicit-subgoal.github.io/assets/GIST.pdf">Paper</a>
@@ -805,10 +805,10 @@
         </a>
         <div>
           <p>
-            Used a <strong>complementary filter</strong> to estimate the TurtleBot’s yaw angle
-            and built a map from 2D LiDAR scans using <strong>point-to-point ICP</strong>.
-            Implemented a <strong>particle filter</strong> to estimate the robot’s position
-            and orientation within that map.
+            Used a <strong>complementary filter</strong> to estimate the TurtleBot’s yaw angle.
+            Aligned 2D LiDAR scans using <strong>point-to-point ICP</strong> and represented
+            free space and obstacles in an <strong>occupancy grid</strong>. Implemented a
+            <strong>particle filter</strong> to estimate the robot’s pose within the map.
           </p>
 
           <p>

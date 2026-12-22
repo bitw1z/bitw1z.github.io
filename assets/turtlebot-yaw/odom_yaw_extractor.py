@@ -30,7 +30,7 @@ class OdomYawExtractor(Node):
             orientation.w,
         )
         _, _, yaw = euler_from_quaternion(quat)
-        yaw = yaw % 2*math.pi
+        yaw = yaw % (2 * math.pi)
         if yaw > math.pi:
             yaw = yaw - (2*math.pi)
 

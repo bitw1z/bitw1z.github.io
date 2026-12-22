@@ -255,7 +255,7 @@ class OdomYawExtractor(Node):
             orientation.w,
         )
         _, _, yaw = euler_from_quaternion(quat)
-        yaw = yaw % 2*math.pi
+        yaw = yaw % (2 * math.pi)
         if yaw &gt; math.pi:
             yaw = yaw - (2*math.pi)
 
@@ -282,58 +282,55 @@ if __name__ == '__main__':
       </details>
       <details class="yaw-code">
         <summary>View Complementary yaw fusion code</summary>
-        <pre tabindex="0" aria-label="Complementary yaw fusion Python code"><code>import math
-import rclpy
+        <pre tabindex="0" aria-label="Complementary yaw fusion Python code"><code>"""Fuse yaw estimates from the IMU and wheel odometry."""
 
+import math
+
+import rclpy
 from rclpy.node import Node
-from sensor_msgs.msg import Imu
 from std_msgs.msg import Float64
-from nav_msgs.msg import Odometry
-from tf_transformations import euler_from_quaternion
+
 
 class ComplemantaryYawFusion(Node):
-
     def __init__(self):
         super().__init__('complemantary_yaw_fusion')
-        
-        self.imu_subscription = self.create_subscription(Imu, '/yaw/imu', self.imu_callback, 10)
-        self.odom_subscription = self.create_subscription(Odometry, '/yaw/odom', self.odom_callback, 10)
-        
-        self.imu_theta = 0 
-        self.odom_theta = 0 
-        
+        self.alpha = 0.5
+        self.imu_theta = None
+        self.odom_theta = None
+
         self.publisher = self.create_publisher(Float64, '/yaw/fused', 10)
-        
-    def imu_callback(self, msg): 
-        alpha = 0.5
-        self.imu_theta = msg.data 
-        if self.odom_theta is not None:
-            fused = alpha * self.imu_theta + (1 - alpha) * self.odom_theta
-            fused = fused % (2 * math.pi)
-            if fused &gt; math.pi: 
-                fused = fused - 2 * math.pi
-        
+        self.imu_subscription = self.create_subscription(
+            Float64, '/yaw/imu', self.imu_callback, 10
+        )
+        self.odom_subscription = self.create_subscription(
+            Float64, '/yaw/odom', self.odom_callback, 10
+        )
+
+    def imu_callback(self, msg):
+        self.imu_theta = msg.data
+        self.publish_fused_yaw()
+
+    def odom_callback(self, msg):
+        self.odom_theta = msg.data
+        self.publish_fused_yaw()
+
+    def publish_fused_yaw(self):
+        if self.imu_theta is None or self.odom_theta is None:
+            return
+
+        fused = self.alpha * self.imu_theta + (1.0 - self.alpha) * self.odom_theta
+        fused = fused % (2 * math.pi)
+        if fused &gt; math.pi:
+            fused -= 2 * math.pi
+
         out_msg = Float64()
         out_msg.data = fused
-        self.publisher_.publish(out_msg)
-        self.get_logger().info(f'Publishing fused theta: {out_msg.data}')
-        
-    def odom_callback(self, msg): 
-        alpha = 0.5
-        self.odom_theta = msg.data 
-        if self.imu_theta is not None:
-            fused = alpha * self.imu_theta + (1 - alpha) * self.odom_theta
-            fused = fused % (2 * math.pi)
-            if fused &gt; math.pi: 
-                fused = fused - 2 * math.pi
-                
-        out_msg = Float64()
-        out_msg.data = fused
-        self.publisher_.publish(out_msg)
+        self.publisher.publish(out_msg)
         self.get_logger().info(f'Publishing fused theta: {out_msg.data}')
 
+
 def main(args=None):
-    """Initialize ROS 2 and run the IMU yaw integrator node."""
+    """Initialize ROS 2 and run the yaw fusion node."""
     rclpy.init(args=args)
 
     fused_node = ComplemantaryYawFusion()
@@ -342,6 +339,7 @@ def main(args=None):
 
     fused_node.destroy_node()
     rclpy.shutdown()
+
 
 if __name__ == '__main__':
     main()
@@ -775,6 +773,15 @@ if __name__ == '__main__':
           </video>
           <figcaption>One full autonomous lap on the blue track, shown at 3× speed.</figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="lessons-learned">
+      <h2 id="lessons-learned">Lessons Learned</h2>
+      <div class="mapping-copy">
+        <p>Working with the TurtleBot made me appreciate how much sensors can tell us about the robot and its surroundings. Wheel slip and gyro drift can distort motion estimates in different ways. I learned how combining sensor readings can give the robot a more useful estimate of how it is moving.</p>
+        <p>Building the system in stages helped me understand the building blocks of <strong>SLAM</strong>. We used ICP to align LiDAR scans, built an occupancy grid that marked obstacles and free space, and used that map with a particle filter to estimate the robot’s pose. Working through each step showed me how the quality of one stage affects what the next stage can do.</p>
+        <p>I also saw how learning could turn sensor readings into control commands. By pairing camera frames with our steering commands, we trained the TurtleBot to follow the track and complete an autonomous lap.</p>
       </div>
     </section>
   </main>
