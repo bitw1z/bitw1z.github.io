@@ -350,6 +350,8 @@ if __name__ == '__main__':
           <li>Use singular value decomposition (SVD) to find the rotation and translation that minimize the sum of squared distances between the matched points.</li>
           <li>Apply that transform to the scan and find the matches again. Stop when the mean distance between matched points changes very little or the iteration limit is reached.</li>
         </ol>
+        <h3>Why Do We Need It?</h3>
+        <p>Each LiDAR scan starts in the sensor’s own frame. Wheel odometry gives us a first guess for where to place it. As that estimate drifts, scans of the same wall can land in slightly different places, making the wall appear thick or doubled. ICP uses the overlap between the new scan and the accumulated point cloud to refine that placement.</p>
         <h3><code>scan_merge.py</code></h3>
         <p>When we pressed Enter, the node captured the next scan, converted it into points, and used the TF transform at the scan’s timestamp to place those points in the <code>odom</code> frame. It appended the points to <code>/accumulated_cloud</code>, our odometry-only baseline.</p>
       </div>
