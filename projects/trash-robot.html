@@ -189,7 +189,7 @@
     <div class="project-intro">
       <a class="back" href="../index.html#trash-robot">Selected Projects</a>
       <h1>Trash Collection Robot: Mechanical Design and Fabrication</h1>
-      <p class="lead">Designing a manipulation system for collecting paper, a water bottle, and a small bean bag using a mobile base.</p>
+      <p class="lead">Designing and building a manipulation system for collecting paper, a water bottle, and a small bean bag using a mobile base.</p>
       <p class="project-meta">Aug – Dec 2026</p>
       <a class="demo-link" href="#final-demo">Watch the Final Demo</a>
     </div>
@@ -198,7 +198,6 @@
       <h2 id="problem-title">The design challenge</h2>
       <div class="prose">
         <p>Given a mobile base, the task was to construct a system that could collect three different objects—paper, a plastic water bottle, and a small bean bag—and deposit them into a bin. The manipulation mechanism needed to accommodate objects with different shapes, stiffnesses, and weights.</p>
-        <p>I began by proposing initial concepts for how the robot could grasp an object, lift it, move it to the bin, and release it. These sketches provided a starting point for discussing the mechanism and estimating the actuator requirements.</p>
       </div>
     </section>
 
@@ -226,9 +225,9 @@
     <section aria-labelledby="torque-title">
       <h2 id="torque-title">From a concept to actuator requirements</h2>
       <div class="prose">
-        <p>To guide motor and gear ratio selection, I modeled the arm as a planar two-link mechanism with links of approximately 0.30 m each and a 0.45 kg payload. I used the Jacobian transpose to map the downward payload force to joint torques, evaluating the arm with both links extended horizontally, where the payload’s moment arms are largest.</p>
+        <p>In order to select the proper motor and gear ratio, I modeled the arm as a planar two-link mechanism with links of approximately 0.30 m each. I used a 0.45 kg design payload based on the heaviest object so the arm would have enough torque to lift any of the three objects. I used the Jacobian transpose to map the downward payload force to joint torques, evaluating the arm with both links extended horizontally, where the payload’s moment arms are largest.</p>
         <div class="equation"><var>τ</var> = <var>J</var><sup>T</sup><var>F</var></div>
-        <p>The payload weight is approximately 4.41 N, with moment arms of 0.60 m about the first joint and 0.30 m about the second. I chose a preliminary <strong>factor of safety of 3</strong> to allow for loads outside the simplified payload model. I multiplied each payload-only torque by 3 to obtain the initial design torque targets below.</p>
+        <p>The payload weight is approximately 4.41 N, with moment arms of 0.60 m about the first joint and 0.30 m about the second. This calculation included only the object’s weight. The gripper, links, and motors carried by the arm also contribute to the torque required at the joints. To leave room for those loads, I applied a preliminary <strong>factor of safety of 3</strong> to both payload-only torque estimates to obtain the initial design torque targets below.</p>
       </div>
       <div class="table-wrap">
         <table>
@@ -254,7 +253,7 @@
       <h2 id="gripper-prototype-title">Gripper prototyping and initial tests</h2>
       <div class="design-layout gripper-test-layout">
         <div class="prose">
-          <p>I treated grasping and lifting as separate design problems, starting with the gripper. I modeled it in <strong>Onshape</strong> and 3D-printed the fingers and geared linkage. Before mounting it on the arm, I tested the assembled gripper on its own to see whether the same finger geometry could securely hold objects with different shapes and stiffnesses. It held both a rigid water bottle and a soft bean bag when I placed them between the fingers. With that confirmed, I could focus the arm design on lowering the gripper to the floor and lifting it above the bin.</p>
+          <p>I treated grasping and lifting as independent design problems so I could develop and test each mechanism on its own. I used <strong>Onshape</strong> to design the fingers and geared linkage, then 3D-printed both. Before mounting the gripper on the arm, I wanted to make sure the same fingers could hold different objects securely. I tested the assembled gripper on its own with objects of different shapes and stiffnesses.</p>
           <p>I used a <strong>1:2 gear ratio</strong> from the motor pinion to the driven gear to increase the torque available to close the fingers around an object.</p>
         </div>
         <div class="gripper-tests">
@@ -279,6 +278,7 @@
         <div class="prose">
           <p>The first prototype could hold the water bottle and bean bag, but its opening was too narrow to get around them reliably when they were resting on the floor. I widened the opening so the fingers could approach and close around both objects.</p>
           <p>The original fingertips also could not get under a flat sheet of paper. I tapered the tips to a sharper edge so they could slide under the paper and pinch it.</p>
+          <p>With that confirmed, I could focus the arm design on lowering the gripper to the floor and lifting it above the bin.</p>
         </div>
         <div class="gripper-comparison">
           <figure class="gripper-before">
