@@ -37,6 +37,7 @@
     h1 { margin: 0 0 18px; max-width: 850px; font-size: clamp(32px, 4.5vw, 44px); font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
     h2 { margin: 0; font-size: 27px; font-weight: 600; }
     .project-meta { color: var(--muted); font-size: 15px; margin: 18px 0 0; }
+    .project-credit { max-width: 760px; margin: 12px 0 0; }
     section { padding-block: 27px; border-top: 1px solid var(--line); }
     .yaw-copy, .mapping-copy { margin-top: 18px; }
     .mapping-copy { max-width: 760px; }
@@ -71,7 +72,13 @@
     .particle-explanation { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 20px; }
     .particle-explanation .mapping-copy { margin-top: 0; }
     .particle-explanation .mapping-copy p:last-child { margin-bottom: 0; }
-    .particle-explanation > figure { align-self: center; }
+    .particle-explanation > figure {
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      align-self: center;
+    }
+    .particle-explanation > figure > a { grid-row: 2; }
+    .particle-explanation > figure > figcaption { grid-row: 3; }
     footer { border-top: 1px solid var(--line); padding-block: 22px 32px; color: var(--muted); font-size: 14px; }
     @media (max-width: 680px) {
       .wrap { padding-inline: 23px; }
@@ -80,6 +87,7 @@
       nav a { font-size: 16px; }
       .project-intro { padding: 35px 0 28px; }
       .yaw-media, .mapping-media-grid, .occupancy-result, .particle-explanation { grid-template-columns: minmax(0, 1fr); }
+      .particle-explanation > figure { display: block; }
       body { font-size: 16px; }
     }
   </style>
@@ -103,6 +111,7 @@
       <a class="back" href="../index.html#turtlebot">Selected Projects</a>
       <h1>TurtleBot Mapping, Localization, and Autonomous Driving</h1>
       <p class="project-meta">Aug – Dec 2026</p>
+      <p class="project-credit">The CMU 16-280 course staff provided the starter code for the occupancy grid mapping and particle filter nodes. We implemented the missing algorithm components within that structure.</p>
     </div>
 
     <section aria-labelledby="yaw-estimation">
